@@ -12,7 +12,7 @@ export default async function Home() {
 
   return (
     <>
-      <AppHeader title="Pick'em" />
+      <AppHeader title="Mortal Lock" />
       <main className="mx-auto flex max-w-lg flex-col gap-4 p-4">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">Your leagues</h2>
         {memberships?.length ? (

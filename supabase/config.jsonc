@@ -284,11 +284,11 @@
 
       "template": {
         "magic_link": {
-          "subject": "Your Pick'em sign-in link",
+          "subject": "Your Mortal Lock sign-in code",
           "content_path": "./supabase/templates/magic_link.html"
         },
         "confirmation": {
-          "subject": "Your Pick'em sign-in link",
+          "subject": "Your Mortal Lock sign-in code",
           "content_path": "./supabase/templates/magic_link.html"
         }
       },

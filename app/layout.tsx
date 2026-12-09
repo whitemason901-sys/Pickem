@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Pick'em",
+  title: "Mortal Lock",
   description: "Weekly NFL picks with friends. Bragging rights only.",
 };
 

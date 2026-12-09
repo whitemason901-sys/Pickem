@@ -53,7 +53,7 @@ function LoginForm() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 p-6">
-      <h1 className="text-3xl font-bold">Pick&apos;em</h1>
+      <h1 className="text-3xl font-bold">Mortal Lock</h1>
       {!sent ? (
         <form onSubmit={sendLink} className="flex flex-col gap-3">
           <label className="text-sm font-medium" htmlFor="email">
