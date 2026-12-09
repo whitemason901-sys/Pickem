@@ -23,7 +23,47 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "league_members": {
+            "audit_log": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"after": Json | null,"before": Json | null,"created_at": string,"entity": string,"entity_id": string | null,"id": number,"league_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"entity": string,"entity_id"?: string | null,"id"?: never,"league_id": string
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"after"?: Json | null,"before"?: Json | null,"created_at"?: string,"entity"?: string,"entity_id"?: string | null,"id"?: never,"league_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audit_log_league_id_fkey"
+      columns: ["league_id"]
+isOneToOne: false
+      referencedRelation: "leagues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"games": {
+                  Row: {
+                    "away_score": number | null,"away_team": string,"created_at": string,"external_id": string | null,"home_score": number | null,"home_team": string,"id": string,"kickoff_at": string,"source": Database["public"]['Enums']["data_source"],"status": Database["public"]['Enums']["game_status"],"week_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "away_score"?: number | null,"away_team": string,"created_at"?: string,"external_id"?: string | null,"home_score"?: number | null,"home_team": string,"id"?: string,"kickoff_at": string,"source"?: Database["public"]['Enums']["data_source"],"status"?: Database["public"]['Enums']["game_status"],"week_id": string
+                  }
+                  Update: {
+                    "away_score"?: number | null,"away_team"?: string,"created_at"?: string,"external_id"?: string | null,"home_score"?: number | null,"home_team"?: string,"id"?: string,"kickoff_at"?: string,"source"?: Database["public"]['Enums']["data_source"],"status"?: Database["public"]['Enums']["game_status"],"week_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "games_week_id_fkey"
+      columns: ["week_id"]
+isOneToOne: false
+      referencedRelation: "weeks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"league_members": {
                   Row: {
                     "joined_at": string,"league_id": string,"role": Database["public"]['Enums']["member_role"],"user_id": string
                   }
@@ -69,6 +109,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lines": {
+                  Row: {
+                    "actual_value": number | null,"created_at": string,"external_key": string | null,"game_id": string,"grade_source": Database["public"]['Enums']["grade_source"] | null,"graded_at": string | null,"graded_by": string | null,"id": string,"market_key": string,"number": number,"player_name": string | null,"replaces_line_id": string | null,"result": Database["public"]['Enums']["line_result"] | null,"side": Database["public"]['Enums']["line_side"],"source": Database["public"]['Enums']["data_source"],"stat_key": string | null,"stat_label": string | null,"status": Database["public"]['Enums']["line_status"],"type": Database["public"]['Enums']["line_type"],"void_reason": string | null,"voided_at": string | null,"week_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actual_value"?: number | null,"created_at"?: string,"external_key"?: string | null,"game_id": string,"grade_source"?: Database["public"]['Enums']["grade_source"] | null,"graded_at"?: string | null,"graded_by"?: string | null,"id"?: string,"market_key": string,"number": number,"player_name"?: string | null,"replaces_line_id"?: string | null,"result"?: Database["public"]['Enums']["line_result"] | null,"side": Database["public"]['Enums']["line_side"],"source"?: Database["public"]['Enums']["data_source"],"stat_key"?: string | null,"stat_label"?: string | null,"status"?: Database["public"]['Enums']["line_status"],"type": Database["public"]['Enums']["line_type"],"void_reason"?: string | null,"voided_at"?: string | null,"week_id": string
+                  }
+                  Update: {
+                    "actual_value"?: number | null,"created_at"?: string,"external_key"?: string | null,"game_id"?: string,"grade_source"?: Database["public"]['Enums']["grade_source"] | null,"graded_at"?: string | null,"graded_by"?: string | null,"id"?: string,"market_key"?: string,"number"?: number,"player_name"?: string | null,"replaces_line_id"?: string | null,"result"?: Database["public"]['Enums']["line_result"] | null,"side"?: Database["public"]['Enums']["line_side"],"source"?: Database["public"]['Enums']["data_source"],"stat_key"?: string | null,"stat_label"?: string | null,"status"?: Database["public"]['Enums']["line_status"],"type"?: Database["public"]['Enums']["line_type"],"void_reason"?: string | null,"voided_at"?: string | null,"week_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lines_game_id_fkey"
+      columns: ["game_id"]
+isOneToOne: false
+      referencedRelation: "games"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lines_graded_by_fkey"
+      columns: ["graded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lines_replaces_line_id_fkey"
+      columns: ["replaces_line_id"]
+isOneToOne: false
+      referencedRelation: "lines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lines_week_id_fkey"
+      columns: ["week_id"]
+isOneToOne: false
+      referencedRelation: "weeks"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"display_name": string,"id": string
@@ -83,13 +161,79 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"weeks": {
+                  Row: {
+                    "created_at": string,"id": string,"league_id": string,"picks_required": number | null,"published_at": string | null,"season": number,"status": Database["public"]['Enums']["week_status"],"tiebreaker_game_id": string | null,"week_number": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"league_id": string,"picks_required"?: number | null,"published_at"?: string | null,"season": number,"status"?: Database["public"]['Enums']["week_status"],"tiebreaker_game_id"?: string | null,"week_number": number
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"league_id"?: string,"picks_required"?: number | null,"published_at"?: string | null,"season"?: number,"status"?: Database["public"]['Enums']["week_status"],"tiebreaker_game_id"?: string | null,"week_number"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "weeks_league_id_fkey"
+      columns: ["league_id"]
+isOneToOne: false
+      referencedRelation: "leagues"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "weeks_tiebreaker_fk"
+      columns: ["tiebreaker_game_id"]
+isOneToOne: false
+      referencedRelation: "games"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "create_league":
+            "add_market":
+{ Args: { "p_game": string,"p_number": number,"p_player"?: string,"p_replaces"?: string,"p_stat_key"?: string,"p_stat_label"?: string,"p_type": Database["public"]['Enums']["line_type"] }; Returns: {
+              "actual_value": number | null,
+"created_at": string,
+"external_key": string | null,
+"game_id": string,
+"grade_source": Database["public"]['Enums']["grade_source"] | null,
+"graded_at": string | null,
+"graded_by": string | null,
+"id": string,
+"market_key": string,
+"number": number,
+"player_name": string | null,
+"replaces_line_id": string | null,
+"result": Database["public"]['Enums']["line_result"] | null,
+"side": Database["public"]['Enums']["line_side"],
+"source": Database["public"]['Enums']["data_source"],
+"stat_key": string | null,
+"stat_label": string | null,
+"status": Database["public"]['Enums']["line_status"],
+"type": Database["public"]['Enums']["line_type"],
+"void_reason": string | null,
+"voided_at": string | null,
+"week_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "lines"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"audit":
+{ Args: { "p_action": string,"p_after": Json,"p_before": Json,"p_entity": string,"p_id": string,"p_league": string }; Returns: undefined
+                           },
+"can_admin_week":
+{ Args: { "p_week": string }; Returns: boolean
+                           },
+"can_view_week":
+{ Args: { "p_week": string }; Returns: boolean
+                           },
+"create_league":
 { Args: { "p_name": string,"p_picks_per_week"?: number }; Returns: string
                            },
 "is_commissioner":
@@ -109,15 +253,55 @@ isOneToOne: false
               "league_id": string,"member_count": number,"name": string
             }[]
                            },
+"publish_week":
+{ Args: { "p_week": string }; Returns: undefined
+                           },
+"replace_market":
+{ Args: { "p_line": string,"p_number": number }; Returns: {
+              "actual_value": number | null,
+"created_at": string,
+"external_key": string | null,
+"game_id": string,
+"grade_source": Database["public"]['Enums']["grade_source"] | null,
+"graded_at": string | null,
+"graded_by": string | null,
+"id": string,
+"market_key": string,
+"number": number,
+"player_name": string | null,
+"replaces_line_id": string | null,
+"result": Database["public"]['Enums']["line_result"] | null,
+"side": Database["public"]['Enums']["line_side"],
+"source": Database["public"]['Enums']["data_source"],
+"stat_key": string | null,
+"stat_label": string | null,
+"status": Database["public"]['Enums']["line_status"],
+"type": Database["public"]['Enums']["line_type"],
+"void_reason": string | null,
+"voided_at": string | null,
+"week_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "lines"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "rotate_invite_code":
 { Args: { "p_league": string }; Returns: string
                            },
 "shares_league":
 { Args: { "p_user": string }; Returns: boolean
+                           },
+"void_market":
+{ Args: { "p_line": string,"p_reason": string }; Returns: number
+                           },
+"week_league":
+{ Args: { "p_week": string }; Returns: string
                            }
           }
           Enums: {
-            "member_role": "commissioner"|"player"
+            "data_source": "api"|"manual","game_status": "scheduled"|"in_progress"|"final"|"postponed"|"canceled","grade_source": "api"|"manual"|"override","line_result": "win"|"loss"|"push","line_side": "home"|"away"|"over"|"under","line_status": "open"|"graded"|"void"|"needs_review","line_type": "spread"|"total"|"player_prop","member_role": "commissioner"|"player","week_status": "draft"|"published"|"final"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -237,7 +421,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "member_role": ["commissioner", "player"]
+            "data_source": ["api", "manual"],"game_status": ["scheduled", "in_progress", "final", "postponed", "canceled"],"grade_source": ["api", "manual", "override"],"line_result": ["win", "loss", "push"],"line_side": ["home", "away", "over", "under"],"line_status": ["open", "graded", "void", "needs_review"],"line_type": ["spread", "total", "player_prop"],"member_role": ["commissioner", "player"],"week_status": ["draft", "published", "final"]
           }
         }
 } as const

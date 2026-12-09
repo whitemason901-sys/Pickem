@@ -4,13 +4,34 @@ import { loadLeague } from "@/lib/league";
 
 export default async function LeaguePage({ params }: { params: Promise<{ leagueId: string }> }) {
   const { leagueId } = await params;
-  const { league, members, isCommissioner } = await loadLeague(leagueId);
+  const { supabase, league, members, isCommissioner } = await loadLeague(leagueId);
+  // RLS returns only published/final weeks to players (drafts too for commissioners).
+  const { data: weeks } = await supabase
+    .from("weeks")
+    .select("id, season, week_number, status")
+    .eq("league_id", leagueId)
+    .neq("status", "draft")
+    .order("season", { ascending: false })
+    .order("week_number", { ascending: false });
 
   return (
     <>
       <AppHeader title={league.name} back="/" />
       <main className="mx-auto flex max-w-lg flex-col gap-4 p-4">
-        <div className="card text-neutral-500">No week posted yet.</div>
+        {weeks?.length ? (
+          <ul className="flex flex-col gap-2">
+            {weeks.map((w, i) => (
+              <li key={w.id}>
+                <Link href={`/l/${league.id}/week/${w.id}`} className={`card flex items-center justify-between ${i === 0 ? "border-emerald-500" : ""}`}>
+                  <span className="font-semibold">Week {w.week_number}</span>
+                  <span className="text-xs uppercase text-neutral-500">{w.status === "final" ? "Final" : i === 0 ? "This week" : ""}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="card text-neutral-500">No week posted yet.</div>
+        )}
 
         <section className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">

@@ -10,11 +10,21 @@ import {
   updateLeagueAction,
 } from "@/lib/actions/leagues";
 import { loadLeague } from "@/lib/league";
+import { createWeekAction } from "@/lib/actions/admin";
+import { currentSeason } from "@/lib/nfl";
+import Link from "next/link";
 
 export default async function AdminPage({ params }: { params: Promise<{ leagueId: string }> }) {
   const { leagueId } = await params;
-  const { league, members, isCommissioner, user } = await loadLeague(leagueId);
+  const { supabase, league, members, isCommissioner, user } = await loadLeague(leagueId);
   if (!isCommissioner) notFound();
+  const { data: weeks } = await supabase
+    .from("weeks")
+    .select("id, season, week_number, status")
+    .eq("league_id", leagueId)
+    .order("season", { ascending: false })
+    .order("week_number", { ascending: false });
+  const nextWeek = (weeks?.[0]?.week_number ?? 0) + 1;
 
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
@@ -24,6 +34,28 @@ export default async function AdminPage({ params }: { params: Promise<{ leagueId
     <>
       <AppHeader title="Commissioner" back={`/l/${league.id}`} />
       <main className="mx-auto flex max-w-lg flex-col gap-6 p-4">
+        <section className="card flex flex-col gap-3">
+          <h2 className="font-semibold">Weeks</h2>
+          {weeks?.length ? (
+            <ul className="flex flex-col gap-1">
+              {weeks.map((w) => (
+                <li key={w.id}>
+                  <Link href={`/l/${league.id}/admin/weeks/${w.id}`} className="flex justify-between rounded-lg px-2 py-2 hover:bg-neutral-100 dark:hover:bg-neutral-800">
+                    <span>Week {w.week_number} · {w.season}</span>
+                    <span className="text-xs uppercase text-neutral-500">{w.status}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-neutral-500">No weeks yet.</p>
+          )}
+          <ActionForm action={createWeekAction.bind(null, league.id)} submitLabel="Create week" className="grid grid-cols-2 gap-2">
+            <input name="season" type="number" defaultValue={currentSeason()} aria-label="Season" className="input" />
+            <input name="week_number" type="number" min={1} max={25} defaultValue={Math.min(nextWeek, 25)} aria-label="Week number" className="input" />
+          </ActionForm>
+        </section>
+
         <section className="card flex flex-col gap-3">
           <h2 className="font-semibold">Invite link</h2>
           <code className="break-all rounded bg-neutral-100 p-2 text-sm dark:bg-neutral-800">{inviteUrl}</code>
