@@ -1,0 +1,5 @@
+<h2>Sign in to Pick'em</h2>
+<!-- RedirectTo is always /auth/confirm?next=... (set by the login page), so append with & -->
+<p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Tap to sign in</a></p>
+<p>Or enter this code in the app: <strong>{{ .Token }}</strong></p>
+<p>If you didn't ask for this, ignore it.</p>
