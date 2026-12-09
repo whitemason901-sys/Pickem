@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LocalTime } from "@/components/LocalTime";
+import { ResultBadge } from "@/components/ResultBadge";
 import { formatSide, marketTitle } from "@/lib/format";
 import { savePicksAction } from "@/lib/actions/picks";
 
@@ -17,6 +18,7 @@ export type SheetLine = {
   stat_label: string | null;
   market_key: string;
   status: "open" | "graded" | "void" | "needs_review";
+  result: "win" | "loss" | "push" | null;
   created_at: string;
 };
 export type SheetGame = {
@@ -149,6 +151,11 @@ export function PickSheet({
                         >
                           {lock === l.id && "🔒 "}
                           {formatSide(l, g)}
+                          {on && l.status !== "open" && (
+                            <span className="ml-1.5 inline-block align-middle">
+                              <ResultBadge status={l.status} result={l.result} />
+                            </span>
+                          )}
                         </button>
                       );
                     })}

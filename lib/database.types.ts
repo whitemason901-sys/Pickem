@@ -294,6 +294,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"apply_grades":
+{ Args: { "p_away"?: number,"p_game": string,"p_grades"?: Json,"p_home"?: number }; Returns: number
+                           },
 "audit":
 { Args: { "p_action": string,"p_after": Json,"p_before": Json,"p_entity": string,"p_id": string,"p_league": string }; Returns: undefined
                            },
@@ -305,6 +308,9 @@ isOneToOne: false
                            },
 "create_league":
 { Args: { "p_name": string }; Returns: string
+                           },
+"finalize_week":
+{ Args: { "p_week": string }; Returns: undefined
                            },
 "game_started":
 { Args: { "p_game": string }; Returns: boolean

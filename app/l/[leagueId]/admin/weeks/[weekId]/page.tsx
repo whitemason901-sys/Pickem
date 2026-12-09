@@ -78,9 +78,14 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
             </>
           )}
           {!isDraft && (
-            <Link href={`/l/${leagueId}/week/${weekId}`} className="text-sm underline">
-              View as a player
-            </Link>
+            <div className="flex flex-col gap-2">
+              <Link href={`/l/${leagueId}/admin/weeks/${weekId}/grade`} className="btn-primary flex items-center justify-center">
+                Enter results
+              </Link>
+              <Link href={`/l/${leagueId}/week/${weekId}`} className="text-sm underline">
+                View as a player
+              </Link>
+            </div>
           )}
         </section>
 
