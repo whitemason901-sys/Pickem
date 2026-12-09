@@ -4,21 +4,34 @@ import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/safe-next";
 import { requestOrigin } from "@/lib/request-origin";
 
-// Magic-link landing. Uses token_hash (not PKCE) so the link works even when
-// the phone opens it in a different browser than the one that requested it.
+// Magic-link landing. Handles both link formats:
+// - token_hash (our email template): works even if the phone opens the link in
+//   a different browser than the one that asked for it.
+// - code (Supabase's default template, PKCE): works only in the same browser.
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const origin = requestOrigin(request);
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
+  const code = searchParams.get("code");
   const next = safeNext(searchParams.get("next"));
 
+  let failure = searchParams.get("error_description");
+  const supabase = await createClient();
+
   if (tokenHash && type) {
-    const supabase = await createClient();
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     if (!error) return NextResponse.redirect(new URL(next, origin));
+    failure = error.message;
+  } else if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) return NextResponse.redirect(new URL(next, origin));
+    failure = /verifier/i.test(error.message)
+      ? "Open the link in the same browser you requested it from, or type the 6-digit code instead."
+      : error.message;
   }
+
   return NextResponse.redirect(
-    new URL(`/login?error=${encodeURIComponent("That link expired or was already used.")}`, origin),
+    new URL(`/login?error=${encodeURIComponent(failure ?? "That link expired or was already used.")}`, origin),
   );
 }
