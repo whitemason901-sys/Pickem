@@ -73,9 +73,6 @@ export default async function AdminPage({ params }: { params: Promise<{ leagueId
           <ActionForm action={updateLeagueAction.bind(null, league.id)} submitLabel="Save settings">
             <label className="text-sm font-medium" htmlFor="name">Name</label>
             <input id="name" name="name" defaultValue={league.name} maxLength={60} required className="input" />
-            <label className="text-sm font-medium" htmlFor="ppw">Picks per week</label>
-            <input id="ppw" name="picks_per_week" type="number" min={1} max={10} defaultValue={league.picks_per_week} className="input" />
-            <p className="text-xs text-neutral-500">Applies to weeks posted after the change.</p>
           </ActionForm>
         </section>
 

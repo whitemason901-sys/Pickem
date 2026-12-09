@@ -6,7 +6,7 @@ select pg_temp.mk_user('comm@x.test') as comm \gset
 select pg_temp.mk_user('pat@x.test') as pat \gset
 
 select pg_temp.as_user(:'comm');
-select public.create_league('Crew', 2) as lg \gset
+select public.create_league('Crew') as lg \gset
 select pg_temp.as_admin();
 select invite_code as code from leagues where id = :'lg' \gset
 select pg_temp.as_user(:'pat');
@@ -43,13 +43,15 @@ select throws_ok(format($$ select public.publish_week(%L) $$, :'wk'), 'P0001', '
 select throws_ok(format($$ update weeks set tiebreaker_game_id = %L where id = %L $$, gen_random_uuid(), :'wk'),
   'P0001', 'Tiebreaker game must be a game in this week', 'tiebreaker must be a game in this week');
 update weeks set tiebreaker_game_id = :'g2' where id = :'wk';
-update leagues set picks_per_week = 3 where id = :'lg';
-select throws_ok(format($$ select public.publish_week(%L) $$, :'wk'), 'P0001', null, 'publish needs >= picks_required markets');
-update leagues set picks_per_week = 2 where id = :'lg';
+-- a second week with a game but no lines cannot be published
+insert into weeks (league_id, season, week_number) values (:'lg', 2026, 16) returning id as wk2 \gset
+insert into games (week_id, home_team, away_team, kickoff_at)
+  values (:'wk2', 'NYG', 'NYJ', now() + interval '2 days') returning id as g3 \gset
+update weeks set tiebreaker_game_id = :'g3' where id = :'wk2';
+select throws_ok(format($$ select public.publish_week(%L) $$, :'wk2'), 'P0001', 'Post at least one line before publishing', 'publish needs a line');
 select lives_ok(format($$ select public.publish_week(%L) $$, :'wk'), 'publish succeeds');
-select is((select picks_required from weeks where id = :'wk'), 2, 'picks_required snapshotted');
-update leagues set picks_per_week = 5 where id = :'lg';
-select is((select picks_required from weeks where id = :'wk'), 2, 'league change does not rewrite published week');
+select is((select status::text from weeks where id = :'wk'), 'published', 'week is published');
+select throws_ok(format($$ select public.publish_week(%L) $$, :'wk'), 'P0001', 'Week is already published', 'cannot publish twice');
 
 -- ---- immutability + void
 select throws_ok(format($$ update lines set number = -7 where game_id = %L and side = 'home' $$, :'g1'),

@@ -9,11 +9,9 @@ export type ActionState = { error?: string; ok?: string } | undefined;
 export async function createLeagueAction(_: ActionState, form: FormData): Promise<ActionState> {
   const { supabase } = await requireUser();
   const name = String(form.get("name") ?? "").trim();
-  const picks = Number(form.get("picks_per_week") ?? 5);
   if (!name) return { error: "Give the league a name." };
-  if (!Number.isInteger(picks) || picks < 1 || picks > 10) return { error: "Picks per week must be 1–10." };
 
-  const { data, error } = await supabase.rpc("create_league", { p_name: name, p_picks_per_week: picks });
+  const { data, error } = await supabase.rpc("create_league", { p_name: name });
   if (error) return { error: error.message };
   redirect(`/l/${data}`);
 }
@@ -28,12 +26,10 @@ export async function joinLeagueAction(code: string) {
 export async function updateLeagueAction(leagueId: string, _: ActionState, form: FormData): Promise<ActionState> {
   const { supabase } = await requireUser();
   const name = String(form.get("name") ?? "").trim();
-  const picks = Number(form.get("picks_per_week"));
   if (!name) return { error: "Name can't be empty." };
-  if (!Number.isInteger(picks) || picks < 1 || picks > 10) return { error: "Picks per week must be 1–10." };
   const { error, count } = await supabase
     .from("leagues")
-    .update({ name, picks_per_week: picks }, { count: "exact" })
+    .update({ name }, { count: "exact" })
     .eq("id", leagueId);
   if (error) return { error: error.message };
   if (!count) return { error: "Only the commissioner can change settings." };

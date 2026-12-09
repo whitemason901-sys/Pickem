@@ -91,14 +91,14 @@ isOneToOne: false
                   ]
                 },"leagues": {
                   Row: {
-                    "created_at": string,"created_by": string,"id": string,"invite_code": string,"name": string,"picks_per_week": number
+                    "created_at": string,"created_by": string,"id": string,"invite_code": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by": string,"id"?: string,"invite_code"?: string,"name": string,"picks_per_week"?: number
+                    "created_at"?: string,"created_by": string,"id"?: string,"invite_code"?: string,"name": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"id"?: string,"invite_code"?: string,"name"?: string,"picks_per_week"?: number
+                    "created_at"?: string,"created_by"?: string,"id"?: string,"invite_code"?: string,"name"?: string
                   }
                   Relationships: [
                     {
@@ -147,6 +147,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"picks": {
+                  Row: {
+                    "created_at": string,"game_id": string,"id": string,"is_lock": boolean,"line_id": string,"market_key": string,"updated_at": string,"user_id": string,"week_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"game_id": string,"id"?: string,"is_lock"?: boolean,"line_id": string,"market_key": string,"updated_at"?: string,"user_id"?: string,"week_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"game_id"?: string,"id"?: string,"is_lock"?: boolean,"line_id"?: string,"market_key"?: string,"updated_at"?: string,"user_id"?: string,"week_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "picks_game_id_fkey"
+      columns: ["game_id"]
+isOneToOne: false
+      referencedRelation: "games"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "picks_line_id_fkey"
+      columns: ["line_id"]
+isOneToOne: false
+      referencedRelation: "lines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "picks_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "picks_week_id_fkey"
+      columns: ["week_id"]
+isOneToOne: false
+      referencedRelation: "weeks"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"display_name": string,"id": string
@@ -161,16 +199,48 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"weeks": {
+                },"tiebreaker_guesses": {
                   Row: {
-                    "created_at": string,"id": string,"league_id": string,"picks_required": number | null,"published_at": string | null,"season": number,"status": Database["public"]['Enums']["week_status"],"tiebreaker_game_id": string | null,"week_number": number
+                    "game_id": string,"guessed_total": number,"updated_at": string,"user_id": string,"week_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"league_id": string,"picks_required"?: number | null,"published_at"?: string | null,"season": number,"status"?: Database["public"]['Enums']["week_status"],"tiebreaker_game_id"?: string | null,"week_number": number
+                    "game_id": string,"guessed_total": number,"updated_at"?: string,"user_id"?: string,"week_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"league_id"?: string,"picks_required"?: number | null,"published_at"?: string | null,"season"?: number,"status"?: Database["public"]['Enums']["week_status"],"tiebreaker_game_id"?: string | null,"week_number"?: number
+                    "game_id"?: string,"guessed_total"?: number,"updated_at"?: string,"user_id"?: string,"week_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tiebreaker_guesses_game_id_fkey"
+      columns: ["game_id"]
+isOneToOne: false
+      referencedRelation: "games"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tiebreaker_guesses_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "tiebreaker_guesses_week_id_fkey"
+      columns: ["week_id"]
+isOneToOne: false
+      referencedRelation: "weeks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"weeks": {
+                  Row: {
+                    "created_at": string,"id": string,"league_id": string,"published_at": string | null,"season": number,"status": Database["public"]['Enums']["week_status"],"tiebreaker_game_id": string | null,"week_number": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"league_id": string,"published_at"?: string | null,"season": number,"status"?: Database["public"]['Enums']["week_status"],"tiebreaker_game_id"?: string | null,"week_number": number
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"league_id"?: string,"published_at"?: string | null,"season"?: number,"status"?: Database["public"]['Enums']["week_status"],"tiebreaker_game_id"?: string | null,"week_number"?: number
                   }
                   Relationships: [
                     {
@@ -234,7 +304,10 @@ isOneToOne: false
 { Args: { "p_week": string }; Returns: boolean
                            },
 "create_league":
-{ Args: { "p_name": string,"p_picks_per_week"?: number }; Returns: string
+{ Args: { "p_name": string }; Returns: string
+                           },
+"game_started":
+{ Args: { "p_game": string }; Returns: boolean
                            },
 "is_commissioner":
 { Args: { "p_league": string }; Returns: boolean
@@ -289,6 +362,9 @@ isOneToOne: false
       } },
 "rotate_invite_code":
 { Args: { "p_league": string }; Returns: string
+                           },
+"save_picks":
+{ Args: { "p_line_ids": (string)[],"p_lock"?: string,"p_tiebreaker"?: number,"p_week": string }; Returns: undefined
                            },
 "shares_league":
 { Args: { "p_user": string }; Returns: boolean

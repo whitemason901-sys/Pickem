@@ -27,7 +27,7 @@ const small = "btn-secondary min-h-10 px-3 text-sm";
 
 export default async function AdminWeekPage({ params }: { params: Promise<{ leagueId: string; weekId: string }> }) {
   const { leagueId, weekId } = await params;
-  const { supabase, league, isCommissioner } = await loadLeague(leagueId);
+  const { supabase, isCommissioner } = await loadLeague(leagueId);
   if (!isCommissioner) notFound();
 
   const { data: week } = await supabase.from("weeks").select("*").eq("id", weekId).eq("league_id", leagueId).maybeSingle();
@@ -51,7 +51,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
               {week.status}
             </span>
             <span className="text-sm text-neutral-500">
-              {openMarkets} open markets · {week.picks_required ?? league.picks_per_week} picks
+              {openMarkets} lines to pick
             </span>
           </div>
 

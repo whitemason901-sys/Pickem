@@ -47,7 +47,7 @@ export default async function LeaguePage({ params }: { params: Promise<{ leagueI
           </ul>
         </section>
 
-        <p className="text-xs text-neutral-500">{league.picks_per_week} picks per week, one Mortal Lock.</p>
+        <p className="text-xs text-neutral-500">Pick a side on every line each week, and make one your Mortal Lock.</p>
 
         {isCommissioner && (
           <Link href={`/l/${league.id}/admin`} className="btn-secondary flex items-center justify-center">

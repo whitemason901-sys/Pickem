@@ -7,7 +7,7 @@ export async function loadLeague(leagueId: string) {
   const { supabase, user } = await requireUser();
   const { data: league } = await supabase
     .from("leagues")
-    .select("id, name, picks_per_week, invite_code")
+    .select("id, name, invite_code")
     .eq("id", leagueId)
     .maybeSingle();
   if (!league) notFound();

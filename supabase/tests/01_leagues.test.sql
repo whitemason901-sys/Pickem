@@ -9,7 +9,7 @@ select pg_temp.mk_user('carol@x.test') as carol \gset
 select is((select display_name from profiles where id = :'alice'), 'alice', 'profile auto-created on signup');
 
 select pg_temp.as_user(:'alice');
-select public.create_league('Sunday Crew', 5) as lg \gset
+select public.create_league('Sunday Crew') as lg \gset
 select is((select role::text from league_members where league_id = :'lg' and user_id = :'alice'),
   'commissioner', 'creator becomes commissioner');
 
