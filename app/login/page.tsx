@@ -76,8 +76,10 @@ function LoginForm() {
       ) : (
         <form onSubmit={verifyCode} className="flex flex-col gap-3">
           <p className="text-sm">
-            Check <strong>{email}</strong>. Tap the link, or type the 6-digit code here.
+            We emailed <strong>{email}</strong>. Tap the link in it. Open it in this same browser: on a phone,
+            press and hold the link and choose your browser rather than opening it inside the mail app.
           </p>
+          <p className="text-sm text-neutral-500">If your email has a 6-digit code, you can type it here instead:</p>
           <input
             inputMode="numeric"
             autoComplete="one-time-code"

@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, origin));
     failure = /verifier/i.test(error.message)
-      ? "Open the link in the same browser you requested it from, or type the 6-digit code instead."
+      ? "This link was opened in a different browser than the one you signed in from. Request a new link, then press and hold it in your email and open it in that same browser."
       : error.message;
   }
 
