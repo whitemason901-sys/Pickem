@@ -70,26 +70,26 @@ function LoginForm() {
             className="input"
           />
           <button disabled={busy} className="btn-primary">
-            {busy ? "Sending…" : "Email me a sign-in link"}
+            {busy ? "Sending…" : "Email me a sign-in code"}
           </button>
         </form>
       ) : (
         <form onSubmit={verifyCode} className="flex flex-col gap-3">
           <p className="text-sm">
-            We emailed <strong>{email}</strong>. Tap the link in it. Open it in this same browser: on a phone,
-            press and hold the link and choose your browser rather than opening it inside the mail app.
+            We emailed a sign-in code to <strong>{email}</strong>. Enter it below.
           </p>
-          <p className="text-sm text-neutral-500">If your email has a 6-digit code, you can type it here instead:</p>
+          <p className="text-xs text-neutral-500">Not there? Check spam. Codes expire after a while; ask for a new one if needed.</p>
           <input
             inputMode="numeric"
             autoComplete="one-time-code"
-            pattern="[0-9]{6}"
-            maxLength={6}
+            pattern="[0-9]{6,10}"
+            maxLength={10}
+            autoFocus
             required
             value={code}
-            onChange={(e) => setCode(e.target.value)}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
             className="input text-center text-2xl tracking-widest"
-            aria-label="6-digit code"
+            aria-label="Sign-in code"
           />
           <button disabled={busy} className="btn-primary">
             {busy ? "Checking…" : "Sign in"}
