@@ -21,16 +21,20 @@ export type SheetLine = {
   result: "win" | "loss" | "push" | null;
   created_at: string;
 };
-export type SheetGame = {
-  id: string;
-  home_team: string;
-  away_team: string;
-  kickoff_at: string;
-  started: boolean;
+type GameBase = { id: string; home_team: string; away_team: string; kickoff_at: string; started: boolean };
+/** A featured game: players pick every line on it. */
+export type SheetGame = GameBase & {
   lines: SheetLine[]; // non-void lines, display order
-  others: { name: string; label: string; isLock: boolean }[]; // visible only after kickoff
+  others: { name: string; label: string }[]; // visible only after kickoff
 };
-export type MyPick = { line_id: string; is_lock: boolean; game_id: string; market_key: string; voided: boolean; label: string };
+/** Any game in the week: its spread is a Mortal Lock candidate. */
+export type LockGame = GameBase & {
+  featured: boolean;
+  sides: SheetLine[]; // current (non-void) spread sides
+  lockedBy: { name: string; label: string }[]; // others' locks, visible only after kickoff
+};
+export type MyPick = { line_id: string; game_id: string; market_key: string; voided: boolean; label: string };
+export type MyLock = { line_id: string; game_id: string; voided: boolean; label: string };
 
 const mk = (gameId: string, marketKey: string) => `${gameId}|${marketKey}`;
 
@@ -38,14 +42,18 @@ export function PickSheet({
   leagueId,
   weekId,
   games,
+  lockGames,
   myPicks,
+  myLock,
   tiebreakerGameId,
   myGuess,
 }: {
   leagueId: string;
   weekId: string;
   games: SheetGame[];
+  lockGames: LockGame[];
   myPicks: MyPick[];
+  myLock: MyLock | null;
   tiebreakerGameId: string | null;
   myGuess: number | null;
 }) {
@@ -53,8 +61,8 @@ export function PickSheet({
   const initial = useMemo(() => {
     const sel: Record<string, string> = {};
     for (const p of myPicks) sel[mk(p.game_id, p.market_key)] = p.line_id;
-    return { sel, lock: myPicks.find((p) => p.is_lock)?.line_id ?? null, guess: myGuess?.toString() ?? "" };
-  }, [myPicks, myGuess]);
+    return { sel, lock: myLock?.line_id ?? null, guess: myGuess?.toString() ?? "" };
+  }, [myPicks, myLock, myGuess]);
 
   const [sel, setSel] = useState<Record<string, string>>(initial.sel);
   const [lock, setLock] = useState<string | null>(initial.lock);
@@ -62,15 +70,18 @@ export function PickSheet({
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ error?: string; ok?: string } | null>(null);
 
-  const startedIds = new Set(games.filter((g) => g.started).map((g) => g.id));
-  const lockGameStarted = lock ? myPicks.some((p) => p.line_id === lock && startedIds.has(p.game_id)) : false;
+  const lockGameOf = (lineId: string | null) => (lineId ? lockGames.find((g) => g.sides.some((l) => l.id === lineId)) : undefined);
+  // The saved lock's game has kicked off: the lock is final.
+  const lockFrozen = !!myLock && (lockGames.find((g) => g.id === myLock.game_id)?.started ?? false);
   const totalMarkets = games.reduce((n, g) => n + new Set(g.lines.map((l) => l.market_key)).size, 0);
   const picked = Object.keys(sel).length;
   const dirty =
     JSON.stringify(Object.entries(sel).sort()) !== JSON.stringify(Object.entries(initial.sel).sort()) ||
     lock !== initial.lock ||
     guess !== initial.guess;
-  const tbGame = games.find((g) => g.id === tiebreakerGameId);
+  const tbGame = lockGames.find((g) => g.id === tiebreakerGameId);
+  const lockGame = lockGameOf(lock);
+  const lockLine = lockGame?.sides.find((l) => l.id === lock);
 
   function choose(game: SheetGame, line: SheetLine) {
     if (game.started) return;
@@ -79,12 +90,24 @@ export function PickSheet({
     const next = { ...sel };
     if (current === line.id) {
       delete next[key]; // tap again to clear
-      if (lock === line.id) setLock(null);
     } else {
-      if (lock && lock === current) setLock(line.id); // lock follows the switched side
+      if (lock && lock === current) setLock(line.id); // your lock follows your pick to the other side
       next[key] = line.id;
     }
     setSel(next);
+    setMessage(null);
+  }
+
+  function chooseLock(game: LockGame, line: SheetLine) {
+    if (game.started || lockFrozen) return;
+    if (lock === line.id) {
+      setLock(null);
+    } else {
+      setLock(line.id);
+      // On a featured game, the lock and your spread pick have to agree.
+      const key = mk(game.id, line.market_key);
+      if (game.featured && sel[key] && sel[key] !== line.id) setSel({ ...sel, [key]: line.id });
+    }
     setMessage(null);
   }
 
@@ -100,8 +123,14 @@ export function PickSheet({
     });
   }
 
+  const pickButton = (on: boolean, disabled: boolean) =>
+    `min-h-12 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
+      on ? "border-emerald-600 bg-emerald-600 text-white" : "border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900"
+    } ${disabled && !on ? "opacity-40" : ""}`;
+
   return (
     <div className="flex flex-col gap-3 pb-32">
+      {games.length === 0 && <p className="card text-sm text-neutral-500">No featured games this week.</p>}
       {games.map((g) => {
         const markets = [...new Set(g.lines.map((l) => l.market_key))];
         const voidedMine = myPicks.filter((p) => p.game_id === g.id && p.voided && sel[mk(p.game_id, p.market_key)] === p.line_id);
@@ -113,7 +142,7 @@ export function PickSheet({
                 {g.id === tiebreakerGameId && <span className="ml-2 text-xs font-normal text-emerald-600">tiebreaker</span>}
               </h2>
               {g.started ? (
-                <span className="text-xs font-semibold uppercase text-amber-700">🔒 Locked</span>
+                <span className="text-xs font-semibold uppercase text-amber-700">Locked</span>
               ) : (
                 <LocalTime iso={g.kickoff_at} className="text-xs text-neutral-500" />
               )}
@@ -121,15 +150,13 @@ export function PickSheet({
 
             {voidedMine.map((p) => (
               <p key={p.line_id} className="rounded-lg bg-amber-50 p-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-                Your pick <s>{p.label}</s> was voided (the number changed).{" "}
-                {g.started ? "It scores 0." : "Pick again below."}
+                Your pick <s>{p.label}</s> was voided (the number changed). {g.started ? "It scores 0." : "Pick again below."}
               </p>
             ))}
 
             {markets.map((m) => {
               const sides = g.lines.filter((l) => l.market_key === m);
               const chosen = sel[mk(g.id, m)];
-              const chosenIsHere = sides.some((l) => l.id === chosen);
               return (
                 <div key={m}>
                   <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">{marketTitle(sides[0])}</div>
@@ -143,11 +170,7 @@ export function PickSheet({
                           disabled={g.started}
                           onClick={() => choose(g, l)}
                           aria-pressed={on}
-                          className={`min-h-12 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
-                            on
-                              ? "border-emerald-600 bg-emerald-600 text-white"
-                              : "border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900"
-                          } ${g.started && !on ? "opacity-40" : ""}`}
+                          className={pickButton(on, g.started)}
                         >
                           {lock === l.id && "🔒 "}
                           {formatSide(l, g)}
@@ -160,39 +183,9 @@ export function PickSheet({
                       );
                     })}
                   </div>
-                  {chosenIsHere && !g.started && (
-                    <button
-                      type="button"
-                      disabled={lockGameStarted && lock !== chosen}
-                      onClick={() => setLock(lock === chosen ? null : chosen)}
-                      className={`mt-1 text-xs font-semibold ${lock === chosen ? "text-emerald-700" : "text-neutral-500 underline"} disabled:no-underline disabled:opacity-50`}
-                    >
-                      {lock === chosen ? "🔒 Mortal Lock (tap to remove)" : lockGameStarted ? "Your lock is in a started game" : "Make this my Mortal Lock"}
-                    </button>
-                  )}
                 </div>
               );
             })}
-
-            {g.id === tiebreakerGameId && (
-              <label className="flex items-center justify-between gap-3 rounded-lg bg-neutral-100 p-3 text-sm dark:bg-neutral-800">
-                <span>
-                  <strong>Tiebreaker:</strong> total points in this game
-                </span>
-                <input
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  disabled={g.started}
-                  value={guess}
-                  onChange={(e) => {
-                    setGuess(e.target.value.replace(/\D/g, "").slice(0, 3));
-                    setMessage(null);
-                  }}
-                  placeholder="e.g. 45"
-                  className="input w-24 text-center"
-                />
-              </label>
-            )}
 
             {g.started && g.others.length > 0 && (
               <details className="text-sm">
@@ -201,10 +194,7 @@ export function PickSheet({
                   {g.others.map((o, i) => (
                     <li key={i} className="flex justify-between gap-2">
                       <span className="text-neutral-500">{o.name}</span>
-                      <span className="font-medium">
-                        {o.isLock && "🔒 "}
-                        {o.label}
-                      </span>
+                      <span className="font-medium">{o.label}</span>
                     </li>
                   ))}
                 </ul>
@@ -214,13 +204,95 @@ export function PickSheet({
         );
       })}
 
+      {tbGame && (
+        <section className="card">
+          <label className="flex items-center justify-between gap-3 text-sm">
+            <span>
+              <strong>Tiebreaker:</strong> total points in {tbGame.away_team} @ {tbGame.home_team}
+            </span>
+            <input
+              inputMode="numeric"
+              pattern="[0-9]*"
+              disabled={tbGame.started}
+              value={guess}
+              onChange={(e) => {
+                setGuess(e.target.value.replace(/\D/g, "").slice(0, 3));
+                setMessage(null);
+              }}
+              placeholder="e.g. 45"
+              className="input w-24 text-center"
+            />
+          </label>
+        </section>
+      )}
+
+      <section className="card flex flex-col gap-3" id="lock">
+        <div>
+          <h2 className="font-bold">🔒 Mortal Lock</h2>
+          <p className="text-sm text-neutral-500">
+            One extra pick on any game&apos;s spread: +2 if right, −1 if wrong. {lockFrozen && "Your lock's game has kicked off, so it's final."}
+          </p>
+        </div>
+        {myLock?.voided && lock === myLock.line_id && (
+          <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+            Your lock <s>{myLock.label}</s> was voided (the number changed). {lockFrozen ? "It scores 0." : "Pick it again below."}
+          </p>
+        )}
+        {lockGames.map((g) => (
+          <div key={g.id} className="flex flex-col gap-1 border-t border-neutral-200 pt-3 first:border-0 first:pt-0 dark:border-neutral-800">
+            <div className="flex items-baseline justify-between gap-2 text-sm">
+              <span className="font-semibold">
+                {g.away_team} @ {g.home_team}
+              </span>
+              {g.started ? (
+                <span className="text-xs font-semibold uppercase text-amber-700">Locked</span>
+              ) : (
+                <LocalTime iso={g.kickoff_at} className="text-xs text-neutral-500" />
+              )}
+            </div>
+            {g.sides.length === 0 ? (
+              <p className="text-xs text-neutral-500">No spread posted.</p>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                {g.sides.map((l) => {
+                  const on = lock === l.id;
+                  const disabled = g.started || lockFrozen;
+                  return (
+                    <button key={l.id} type="button" disabled={disabled} onClick={() => chooseLock(g, l)} aria-pressed={on} className={pickButton(on, disabled)}>
+                      {on && "🔒 "}
+                      {formatSide(l, g)}
+                      {on && l.status !== "open" && (
+                        <span className="ml-1.5 inline-block align-middle">
+                          <ResultBadge status={l.status} result={l.result} />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            {g.started && g.lockedBy.length > 0 && (
+              <p className="text-xs text-neutral-500">
+                Locked by {g.lockedBy.map((o) => `${o.name} (${o.label})`).join(", ")}
+              </p>
+            )}
+          </div>
+        ))}
+      </section>
+
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-neutral-200 bg-white/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/95">
         <div className="mx-auto flex max-w-lg items-center gap-3">
           <div className="flex-1 text-sm">
             <div className="font-semibold">
               {picked}/{totalMarkets} picked
             </div>
-            <div className={lock ? "text-emerald-700" : "text-amber-700"}>{lock ? "🔒 Lock set" : "No Mortal Lock yet"}</div>
+            {lockLine && lockGame ? (
+              <div className="text-emerald-700">🔒 {formatSide(lockLine, lockGame)}</div>
+            ) : (
+              <a href="#lock" className="text-amber-700 underline">
+                No Mortal Lock yet
+              </a>
+            )}
             {message?.error && <div className="text-red-600">{message.error}</div>}
           </div>
           <button onClick={save} disabled={pending || !dirty} className="btn-primary min-w-28">

@@ -45,14 +45,14 @@ isOneToOne: false
                   ]
                 },"games": {
                   Row: {
-                    "away_score": number | null,"away_team": string,"created_at": string,"external_id": string | null,"home_score": number | null,"home_team": string,"id": string,"kickoff_at": string,"source": Database["public"]['Enums']["data_source"],"status": Database["public"]['Enums']["game_status"],"week_id": string
+                    "away_score": number | null,"away_team": string,"created_at": string,"external_id": string | null,"featured": boolean,"home_score": number | null,"home_team": string,"id": string,"kickoff_at": string,"source": Database["public"]['Enums']["data_source"],"status": Database["public"]['Enums']["game_status"],"week_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "away_score"?: number | null,"away_team": string,"created_at"?: string,"external_id"?: string | null,"home_score"?: number | null,"home_team": string,"id"?: string,"kickoff_at": string,"source"?: Database["public"]['Enums']["data_source"],"status"?: Database["public"]['Enums']["game_status"],"week_id": string
+                    "away_score"?: number | null,"away_team": string,"created_at"?: string,"external_id"?: string | null,"featured"?: boolean,"home_score"?: number | null,"home_team": string,"id"?: string,"kickoff_at": string,"source"?: Database["public"]['Enums']["data_source"],"status"?: Database["public"]['Enums']["game_status"],"week_id": string
                   }
                   Update: {
-                    "away_score"?: number | null,"away_team"?: string,"created_at"?: string,"external_id"?: string | null,"home_score"?: number | null,"home_team"?: string,"id"?: string,"kickoff_at"?: string,"source"?: Database["public"]['Enums']["data_source"],"status"?: Database["public"]['Enums']["game_status"],"week_id"?: string
+                    "away_score"?: number | null,"away_team"?: string,"created_at"?: string,"external_id"?: string | null,"featured"?: boolean,"home_score"?: number | null,"home_team"?: string,"id"?: string,"kickoff_at"?: string,"source"?: Database["public"]['Enums']["data_source"],"status"?: Database["public"]['Enums']["game_status"],"week_id"?: string
                   }
                   Relationships: [
                     {
@@ -147,16 +147,54 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"picks": {
+                },"locks": {
                   Row: {
-                    "created_at": string,"game_id": string,"id": string,"is_lock": boolean,"line_id": string,"market_key": string,"updated_at": string,"user_id": string,"week_id": string
+                    "created_at": string,"game_id": string,"line_id": string,"updated_at": string,"user_id": string,"week_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"game_id": string,"id"?: string,"is_lock"?: boolean,"line_id": string,"market_key": string,"updated_at"?: string,"user_id"?: string,"week_id": string
+                    "created_at"?: string,"game_id": string,"line_id": string,"updated_at"?: string,"user_id"?: string,"week_id": string
                   }
                   Update: {
-                    "created_at"?: string,"game_id"?: string,"id"?: string,"is_lock"?: boolean,"line_id"?: string,"market_key"?: string,"updated_at"?: string,"user_id"?: string,"week_id"?: string
+                    "created_at"?: string,"game_id"?: string,"line_id"?: string,"updated_at"?: string,"user_id"?: string,"week_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "locks_game_id_fkey"
+      columns: ["game_id"]
+isOneToOne: false
+      referencedRelation: "games"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "locks_line_id_fkey"
+      columns: ["line_id"]
+isOneToOne: false
+      referencedRelation: "lines"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "locks_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "locks_week_id_fkey"
+      columns: ["week_id"]
+isOneToOne: false
+      referencedRelation: "weeks"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"picks": {
+                  Row: {
+                    "created_at": string,"game_id": string,"id": string,"line_id": string,"market_key": string,"updated_at": string,"user_id": string,"week_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"game_id": string,"id"?: string,"line_id": string,"market_key": string,"updated_at"?: string,"user_id"?: string,"week_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"game_id"?: string,"id"?: string,"line_id"?: string,"market_key"?: string,"updated_at"?: string,"user_id"?: string,"week_id"?: string
                   }
                   Relationships: [
                     {

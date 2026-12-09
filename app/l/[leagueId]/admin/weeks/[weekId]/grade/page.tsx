@@ -17,13 +17,22 @@ export default async function GradePage({ params }: { params: Promise<{ leagueId
   const { data: week } = await supabase.from("weeks").select("*").eq("id", weekId).eq("league_id", leagueId).maybeSingle();
   if (!week || week.status === "draft") notFound();
 
-  const [{ data: games }, { data: lines }] = await Promise.all([
+  // Everyone's picks and locks are visible here once their game has kicked off.
+  const [{ data: games }, { data: lines }, { data: picks }, { data: locks }] = await Promise.all([
     supabase.from("games").select("*").eq("week_id", weekId).order("kickoff_at"),
     supabase.from("lines").select("*").eq("week_id", weekId).order("created_at"),
+    supabase.from("picks").select("game_id, market_key").eq("week_id", weekId),
+    supabase.from("locks").select("game_id").eq("week_id", weekId),
   ]);
   const now = Date.now();
-  const remaining = (lines ?? []).filter((l) => l.status === "open" || l.status === "needs_review");
+  // Same rule as finalize_week: only markets someone picked or locked need a result.
+  const inPlay = new Set([
+    ...(picks ?? []).map((p) => `${p.game_id}|${p.market_key}`),
+    ...(locks ?? []).map((k) => `${k.game_id}|spread`),
+  ]);
+  const remaining = (lines ?? []).filter((l) => (l.status === "open" || l.status === "needs_review") && inPlay.has(`${l.game_id}|${l.market_key}`));
   const remainingMarkets = new Set(remaining.map((l) => `${l.game_id}|${l.market_key}`)).size;
+  const lockCount = (gameId: string) => (locks ?? []).filter((k) => k.game_id === gameId).length;
 
   return (
     <>
@@ -38,7 +47,7 @@ export default async function GradePage({ params }: { params: Promise<{ leagueId
                 {remainingMarkets === 0 ? "Every line has a result." : `${remainingMarkets} line${remainingMarkets === 1 ? "" : "s"} still need a result.`} Enter each final score and the spreads and totals grade themselves. Props need the player&apos;s actual number.
               </p>
               <ActionForm action={finalizeWeekAction.bind(null, leagueId, weekId)} submitLabel="Finalize week">
-                <p className="text-xs text-neutral-500">Makes the weekly winner official. Needs every line graded or voided and the tiebreaker score entered.</p>
+                <p className="text-xs text-neutral-500">Makes the weekly winner official. Needs every picked or locked line graded or voided, and the tiebreaker score entered.</p>
               </ActionForm>
             </>
           )}
@@ -46,6 +55,7 @@ export default async function GradePage({ params }: { params: Promise<{ leagueId
 
         {(games ?? []).map((g) => {
           const started = new Date(g.kickoff_at).getTime() <= now;
+          const locked = lockCount(g.id);
           const gameLines = sortLines((lines ?? []).filter((l) => l.game_id === g.id && l.status !== "void"));
           const voided = (lines ?? []).filter((l) => l.game_id === g.id && l.status === "void");
           const markets = [...new Set(gameLines.map((l) => l.market_key))];
@@ -53,6 +63,7 @@ export default async function GradePage({ params }: { params: Promise<{ leagueId
             <section key={g.id} className="card flex flex-col gap-3">
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="text-lg font-bold">
+                  {g.featured && <span className="text-amber-500">★ </span>}
                   {g.away_team} @ {g.home_team}
                   {week.tiebreaker_game_id === g.id && <span className="ml-2 text-xs font-normal text-emerald-600">tiebreaker</span>}
                 </h2>
@@ -65,6 +76,11 @@ export default async function GradePage({ params }: { params: Promise<{ leagueId
                 )}
               </div>
 
+              {!g.featured && started && (
+                <p className="text-xs text-neutral-500">
+                  Lock only · {locked === 0 ? "nobody locked it, so no result needed" : `${locked} lock${locked === 1 ? "" : "s"}`}
+                </p>
+              )}
               {!started ? (
                 <p className="text-sm text-neutral-500">Not started yet. Results open at kickoff.</p>
               ) : (

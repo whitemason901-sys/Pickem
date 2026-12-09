@@ -51,7 +51,7 @@ export async function addGameAction(leagueId: string, weekId: string, _: ActionS
   if (!kickoff || Number.isNaN(Date.parse(kickoff))) return { error: "Set a kickoff time." };
   const { error } = await supabase
     .from("games")
-    .insert({ week_id: weekId, home_team: home, away_team: away, kickoff_at: kickoff });
+    .insert({ week_id: weekId, home_team: home, away_team: away, kickoff_at: kickoff, featured: form.get("featured") === "on" });
   if (error) return { error: error.message };
   refresh(leagueId);
   return { ok: `Added ${away} @ ${home}.` };
@@ -66,6 +66,15 @@ export async function updateKickoffAction(leagueId: string, gameId: string, _: A
   if (!count) return { error: "Not allowed." };
   refresh(leagueId);
   return { ok: "Kickoff updated (logged)." };
+}
+
+export async function setFeaturedAction(leagueId: string, gameId: string, featured: boolean): Promise<ActionState> {
+  const { supabase } = await requireUser();
+  const { error, count } = await supabase.from("games").update({ featured }, { count: "exact" }).eq("id", gameId);
+  if (error) return { error: error.message };
+  if (!count) return { error: "Not allowed." };
+  refresh(leagueId);
+  return { ok: featured ? "Featured." : "Now lock only." };
 }
 
 export async function deleteGameAction(leagueId: string, gameId: string) {

@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { PROP_STATS } from "@/lib/nfl";
 
-export function MarketFields({ home, away }: { home: string; away: string }) {
+export function MarketFields({ home, away, spreadOnly = false }: { home: string; away: string; spreadOnly?: boolean }) {
   const [type, setType] = useState<"spread" | "total" | "player_prop">("spread");
   return (
     <>
-      <div className="grid grid-cols-3 gap-1 rounded-lg bg-neutral-100 p-1 text-sm dark:bg-neutral-800">
+      {spreadOnly && <input type="hidden" name="type" value="spread" />}
+      {spreadOnly && <p className="text-xs text-neutral-500">Lock-only game: spread only. Feature it to add totals and props.</p>}
+      <div className={spreadOnly ? "hidden" : "grid grid-cols-3 gap-1 rounded-lg bg-neutral-100 p-1 text-sm dark:bg-neutral-800"}>
         {(
           [
             ["spread", "Spread"],

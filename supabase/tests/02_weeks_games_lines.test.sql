@@ -15,8 +15,8 @@ select public.join_league(:'code');
 -- ---- commissioner builds a draft week
 select pg_temp.as_user(:'comm');
 insert into weeks (league_id, season, week_number) values (:'lg', 2026, 15) returning id as wk \gset
-insert into games (week_id, home_team, away_team, kickoff_at)
-  values (:'wk', 'KC', 'BUF', now() + interval '2 days') returning id as g1 \gset
+insert into games (week_id, home_team, away_team, kickoff_at, featured)
+  values (:'wk', 'KC', 'BUF', now() + interval '2 days', true) returning id as g1 \gset
 insert into games (week_id, home_team, away_team, kickoff_at)
   values (:'wk', 'PHI', 'DAL', now() + interval '3 days') returning id as g2 \gset
 
@@ -48,7 +48,7 @@ insert into weeks (league_id, season, week_number) values (:'lg', 2026, 16) retu
 insert into games (week_id, home_team, away_team, kickoff_at)
   values (:'wk2', 'NYG', 'NYJ', now() + interval '2 days') returning id as g3 \gset
 update weeks set tiebreaker_game_id = :'g3' where id = :'wk2';
-select throws_ok(format($$ select public.publish_week(%L) $$, :'wk2'), 'P0001', 'Post at least one line before publishing', 'publish needs a line');
+select throws_ok(format($$ select public.publish_week(%L) $$, :'wk2'), 'P0001', 'Feature a game and post at least one line on it before publishing', 'publish needs a line on a featured game');
 select lives_ok(format($$ select public.publish_week(%L) $$, :'wk'), 'publish succeeds');
 select is((select status::text from weeks where id = :'wk'), 'published', 'week is published');
 select throws_ok(format($$ select public.publish_week(%L) $$, :'wk'), 'P0001', 'Week is already published', 'cannot publish twice');

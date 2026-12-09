@@ -79,6 +79,10 @@ describe("tallyPicks / hitRate", () => {
     expect(t).toMatchObject({ points: 3, wins: 2, losses: 1, pushes: 1, voids: 1, pending: 1, lock: "win" });
     expect(hitRate(t)).toBeCloseTo(2 / 3);
   });
+  it("the lock is an extra pick: same side as a regular pick scores both (+1 and +2)", () => {
+    expect(tallyPicks([g("win"), g("win", true)])).toMatchObject({ points: 3, wins: 2, lock: "win" });
+    expect(tallyPicks([g("loss"), g("loss", true)])).toMatchObject({ points: -1, losses: 2, lock: "loss" });
+  });
   it("lock loss drags the total negative", () => {
     expect(tallyPicks([g("loss", true), g("loss")]).points).toBe(-1);
   });

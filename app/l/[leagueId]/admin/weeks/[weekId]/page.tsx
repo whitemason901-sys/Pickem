@@ -12,6 +12,7 @@ import {
   deleteWeekAction,
   publishWeekAction,
   replaceMarketAction,
+  setFeaturedAction,
   setTiebreakerAction,
   updateKickoffAction,
   voidMarketAction,
@@ -39,7 +40,12 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
 
   const isDraft = week.status === "draft";
   const now = Date.now();
-  const openMarkets = new Set((lines ?? []).filter((l) => l.status === "open").map((l) => `${l.game_id}|${l.market_key}`)).size;
+  const featuredIds = new Set((games ?? []).filter((g) => g.featured).map((g) => g.id));
+  const openMarkets = new Set(
+    (lines ?? []).filter((l) => l.status === "open" && featuredIds.has(l.game_id)).map((l) => `${l.game_id}|${l.market_key}`),
+  ).size;
+  // Featured games first, then the lock-only ones; each by kickoff.
+  const orderedGames = [...(games ?? [])].sort((a, b) => Number(b.featured) - Number(a.featured));
 
   return (
     <>
@@ -51,7 +57,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
               {week.status}
             </span>
             <span className="text-sm text-neutral-500">
-              {openMarkets} lines to pick
+              {featuredIds.size} featured · {openMarkets} lines to pick
             </span>
           </div>
 
@@ -71,6 +77,9 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
                 <p className="text-xs text-neutral-500">
                   Players can&apos;t see a draft. After publishing you can still add games, markets and void lines, but not delete them.
                 </p>
+                <p className="text-xs text-neutral-500">
+                  ★ Featured games: players pick every line. Every other game only needs a spread, for the Mortal Lock.
+                </p>
               </ActionForm>
               <form action={deleteWeekAction.bind(null, leagueId, weekId)}>
                 <button className="text-sm text-red-600 underline">Delete draft week</button>
@@ -89,7 +98,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
           )}
         </section>
 
-        {(games ?? []).map((g) => {
+        {orderedGames.map((g) => {
           const gameLines = sortLines((lines ?? []).filter((l) => l.game_id === g.id));
           const open = groupByMarket(gameLines.filter((l) => l.status !== "void"));
           const voided = gameLines.filter((l) => l.status === "void");
@@ -98,12 +107,25 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
             <section key={g.id} className="card flex flex-col gap-3">
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="text-lg font-bold">
+                  {g.featured && <span className="text-amber-500">★ </span>}
                   {g.away_team} @ {g.home_team}
                   {week.tiebreaker_game_id === g.id && <span className="ml-2 text-xs font-normal text-emerald-600">tiebreaker</span>}
                 </h2>
                 <LocalTime iso={g.kickoff_at} className="text-right text-xs text-neutral-500" />
               </div>
               {started && <p className="text-xs font-semibold text-amber-700">Kicked off: lines are locked for picking.</p>}
+              {!started && (
+                <ActionForm
+                  action={setFeaturedAction.bind(null, leagueId, g.id, !g.featured)}
+                  submitLabel={g.featured ? "Unfeature (lock only)" : "★ Feature this game"}
+                  submitClassName={small}
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  <span className="text-xs text-neutral-500">
+                    {g.featured ? "Featured: players pick every line." : "Lock only: spread for the Mortal Lock."}
+                  </span>
+                </ActionForm>
+              )}
 
               {open.length === 0 && <p className="text-sm text-neutral-500">No markets yet.</p>}
               {open.map((sides) => (
@@ -173,7 +195,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
                   <summary className="cursor-pointer text-sm font-semibold text-emerald-700">+ Add market</summary>
                   <div className="mt-2">
                     <ActionForm action={addMarketAction.bind(null, leagueId, g.id)} submitLabel="Post market">
-                      <MarketFields home={g.home_team} away={g.away_team} />
+                      <MarketFields home={g.home_team} away={g.away_team} spreadOnly={!g.featured} />
                     </ActionForm>
                   </div>
                 </details>
@@ -206,6 +228,10 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
             </div>
             <label className="text-sm font-medium" htmlFor="ko">Kickoff (your local time)</label>
             <KickoffInput id="ko" />
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="featured" className="size-4" />
+              ★ Featured (players pick every line)
+            </label>
           </ActionForm>
         </section>
       </main>

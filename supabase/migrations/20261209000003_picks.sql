@@ -1,7 +1,11 @@
 -- Slice 3: picks, Mortal Lock, tiebreaker guesses, server-side kickoff lock.
 --
--- Rule change (agreed): players pick a side on EVERY market posted for the week,
--- so there is no "picks per week" number any more. One pick per market, one lock per week.
+-- Rules (agreed):
+--  * The commissioner FEATURES some games (e.g. the top 5). Players pick a side on every
+--    line posted on featured games. One pick per market.
+--  * Every other game carries only a spread. Those exist for the Mortal Lock.
+--  * The Mortal Lock is ONE extra pick per week on any game's spread (featured or not),
+--    scored on its own (+2 / -1). If you also picked that spread, the lock must be the same side.
 
 -- ---------------------------------------------------------------------------
 -- Remove picks-per-week
@@ -89,8 +93,9 @@ begin
   if w.tiebreaker_game_id is null then
     raise exception 'Set a tiebreaker game before publishing' using errcode = 'P0001';
   end if;
-  if not exists (select 1 from public.lines where week_id = p_week and status = 'open') then
-    raise exception 'Post at least one line before publishing' using errcode = 'P0001';
+  if not exists (select 1 from public.lines l join public.games g on g.id = l.game_id
+                  where l.week_id = p_week and l.status = 'open' and g.featured) then
+    raise exception 'Feature a game and post at least one line on it before publishing' using errcode = 'P0001';
   end if;
   update public.weeks set status = 'published', published_at = now() where id = p_week;
 end;
@@ -105,6 +110,12 @@ returns boolean language sql stable security definer set search_path = '' as $$
 $$;
 
 -- ---------------------------------------------------------------------------
+-- featured games (rules on changing it live in games_guard, slice 4 migration)
+-- ---------------------------------------------------------------------------
+alter table public.games add column featured boolean not null default false;
+grant insert (featured), update (featured) on public.games to authenticated;
+
+-- ---------------------------------------------------------------------------
 -- picks
 -- ---------------------------------------------------------------------------
 create table public.picks (
@@ -114,13 +125,11 @@ create table public.picks (
   line_id    uuid not null references public.lines (id) on delete cascade,
   game_id    uuid not null references public.games (id) on delete cascade,
   market_key text not null,
-  is_lock    boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (user_id, line_id),
   unique (user_id, week_id, game_id, market_key)  -- one side per market
 );
-create unique index picks_one_lock_per_week on public.picks (user_id, week_id) where is_lock;
 create index picks_week_idx on public.picks (week_id);
 
 -- THE kickoff rule. Runs for every write, including the service role and admins:
@@ -163,9 +172,17 @@ begin
     if l.status <> 'open' then
       raise exception 'That line is no longer open' using errcode = 'P0001';
     end if;
+    if not (select featured from public.games where id = new.game_id) then
+      raise exception 'Only featured games are picked; other games are for the Mortal Lock' using errcode = 'P0001';
+    end if;
   end if;
   if public.game_started(new.game_id) then
     raise exception 'That game has kicked off; picks are locked' using errcode = 'P0001';
+  end if;
+  if exists (select 1 from public.locks k join public.lines kl on kl.id = k.line_id
+              where k.user_id = new.user_id and k.week_id = new.week_id
+                and k.game_id = new.game_id and kl.market_key = new.market_key and k.line_id <> new.line_id) then
+    raise exception 'Your Mortal Lock is on the other side of that line' using errcode = 'P0001';
   end if;
 
   select status, league_id into v_week_status, v_league from public.weeks where id = new.week_id;
@@ -180,6 +197,80 @@ end;
 $$;
 create trigger picks_guard before insert or update or delete on public.picks
   for each row execute function public.picks_guard();
+
+-- ---------------------------------------------------------------------------
+-- Mortal Lock: one extra pick per week, on any game's spread.
+-- ---------------------------------------------------------------------------
+create table public.locks (
+  user_id    uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  week_id    uuid not null references public.weeks (id) on delete cascade,
+  line_id    uuid not null references public.lines (id) on delete cascade,
+  game_id    uuid not null references public.games (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (user_id, week_id)  -- one lock per week
+);
+
+create or replace function public.locks_guard()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  l public.lines;
+  v_week_status public.week_status;
+  v_league uuid;
+begin
+  -- Once the locked game kicks off, the lock is final (can't be moved or removed).
+  if tg_op in ('UPDATE', 'DELETE') and public.game_started(old.game_id) then
+    raise exception 'Your Mortal Lock''s game has kicked off; it can''t change' using errcode = 'P0001';
+  end if;
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+
+  if auth.uid() is not null then
+    new.user_id := auth.uid();
+  end if;
+  if tg_op = 'UPDATE' and new.user_id <> old.user_id then
+    raise exception 'A lock cannot change owner' using errcode = 'P0001';
+  end if;
+
+  select * into l from public.lines where id = new.line_id;
+  if l.id is null then
+    raise exception 'Line not found' using errcode = 'P0002';
+  end if;
+  if l.type <> 'spread' then
+    raise exception 'The Mortal Lock has to be a spread' using errcode = 'P0001';
+  end if;
+  if tg_op = 'UPDATE' and l.week_id <> old.week_id then
+    raise exception 'A lock cannot move to another week' using errcode = 'P0001';
+  end if;
+  new.week_id := l.week_id;
+  new.game_id := l.game_id;
+  new.updated_at := now();
+
+  if (tg_op = 'INSERT' or new.line_id <> old.line_id) and l.status <> 'open' then
+    raise exception 'That line is no longer open' using errcode = 'P0001';
+  end if;
+  if public.game_started(new.game_id) then
+    raise exception 'That game has kicked off; it can''t be your lock' using errcode = 'P0001';
+  end if;
+
+  select status, league_id into v_week_status, v_league from public.weeks where id = new.week_id;
+  if v_week_status <> 'published' then
+    raise exception 'This week is not open for picks' using errcode = 'P0001';
+  end if;
+  if not exists (select 1 from public.league_members where league_id = v_league and user_id = new.user_id) then
+    raise exception 'Not a member of this league' using errcode = '42501';
+  end if;
+  if exists (select 1 from public.picks p
+              where p.user_id = new.user_id and p.week_id = new.week_id and p.game_id = new.game_id
+                and p.market_key = l.market_key and p.line_id <> new.line_id) then
+    raise exception 'Your Mortal Lock has to be the same side you picked' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+create trigger locks_guard before insert or update or delete on public.locks
+  for each row execute function public.locks_guard();
 
 -- ---------------------------------------------------------------------------
 -- tiebreaker guesses
@@ -239,32 +330,35 @@ create or replace function public.save_picks(
 language plpgsql security invoker set search_path = '' as $$
 declare
   v_me uuid := auth.uid();
+  v_cur_lock uuid;
 begin
   if v_me is null then
     raise exception 'Not signed in' using errcode = '42501';
   end if;
   p_line_ids := coalesce(p_line_ids, '{}');
-  if p_lock is not null and not (p_lock = any (p_line_ids)) then
-    raise exception 'Your Mortal Lock must be one of your picks' using errcode = '22023';
-  end if;
-  if exists (select 1 from public.lines where id = any (p_line_ids) and week_id <> p_week) then
+  if exists (select 1 from public.lines where id = any (p_line_ids || p_lock) and week_id <> p_week) then
     raise exception 'Those lines are not all from this week' using errcode = '22023';
   end if;
 
   -- 1. Drop picks that are no longer on the card.
   delete from public.picks
    where user_id = v_me and week_id = p_week and not (line_id = any (p_line_ids));
-  -- 2. Take the lock off anything that isn't the new lock.
-  update public.picks set is_lock = false
-   where user_id = v_me and week_id = p_week and is_lock and line_id is distinct from p_lock;
+  -- 2. Lock: only touch it if it changed (a lock on a started game must be left alone).
+  select line_id into v_cur_lock from public.locks where user_id = v_me and week_id = p_week;
+  if p_lock is distinct from v_cur_lock then
+    if p_lock is null then
+      delete from public.locks where user_id = v_me and week_id = p_week;
+    elsif v_cur_lock is null then
+      insert into public.locks (line_id) values (p_lock);
+    else
+      update public.locks set line_id = p_lock where user_id = v_me and week_id = p_week;
+    end if;
+  end if;
   -- 3. Add new picks.
-  insert into public.picks (line_id, is_lock)
-  select l, l = p_lock
+  insert into public.picks (line_id)
+  select l
     from unnest(p_line_ids) as l
    where not exists (select 1 from public.picks p where p.user_id = v_me and p.line_id = l);
-  -- 4. Put the lock on an existing pick if needed.
-  update public.picks set is_lock = true
-   where user_id = v_me and week_id = p_week and line_id = p_lock and not is_lock;
 
   -- Only write the guess if it actually changed (re-saving after the tiebreaker
   -- game starts must not trip the kickoff check).
@@ -286,7 +380,20 @@ $$;
 -- RLS: your own rows always; everyone else's only after that game kicks off.
 -- ---------------------------------------------------------------------------
 alter table public.picks              enable row level security;
+alter table public.locks              enable row level security;
 alter table public.tiebreaker_guesses enable row level security;
+
+create policy locks_select on public.locks for select to authenticated
+  using (
+    user_id = auth.uid()
+    or (public.is_member(public.week_league(week_id)) and public.game_started(game_id))
+  );
+create policy locks_insert on public.locks for insert to authenticated
+  with check (user_id = auth.uid());
+create policy locks_update on public.locks for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy locks_delete on public.locks for delete to authenticated
+  using (user_id = auth.uid());
 
 create policy picks_select on public.picks for select to authenticated
   using (
@@ -312,10 +419,11 @@ create policy tb_update on public.tiebreaker_guesses for update to authenticated
 create policy tb_delete on public.tiebreaker_guesses for delete to authenticated
   using (user_id = auth.uid());
 
-revoke insert, update on public.picks, public.tiebreaker_guesses from authenticated;
-grant insert (line_id, is_lock), update (line_id, is_lock) on public.picks to authenticated;
+revoke insert, update on public.picks, public.locks, public.tiebreaker_guesses from authenticated;
+grant insert (line_id), update (line_id) on public.picks to authenticated;
+grant insert (line_id), update (line_id) on public.locks to authenticated;
 grant insert (week_id, game_id, guessed_total), update (guessed_total) on public.tiebreaker_guesses to authenticated;
-revoke all on public.picks, public.tiebreaker_guesses from anon;
+revoke all on public.picks, public.locks, public.tiebreaker_guesses from anon;
 
 revoke execute on all functions in schema public from anon, public;
 grant execute on function public.game_started(uuid), public.save_picks(uuid, uuid[], uuid, int) to authenticated;

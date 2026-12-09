@@ -8,13 +8,17 @@
 create or replace function public.lines_guard()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare
-  v_week   uuid;
-  v_status public.week_status;
+  v_week     uuid;
+  v_featured boolean;
+  v_status   public.week_status;
 begin
   if tg_op = 'INSERT' then
-    select week_id into v_week from public.games where id = new.game_id and kickoff_at > now();
+    select week_id, featured into v_week, v_featured from public.games where id = new.game_id and kickoff_at > now();
     if v_week is null then
       raise exception 'Game not found or already kicked off' using errcode = 'P0001';
+    end if;
+    if new.type <> 'spread' and not v_featured then
+      raise exception 'Only featured games get totals and props. Feature the game first.' using errcode = 'P0001';
     end if;
     new.week_id := v_week; -- never trust the client
     new.market_key := case new.type
@@ -101,6 +105,19 @@ begin
     if v_status <> 'draft' and (new.home_team <> old.home_team or new.away_team <> old.away_team) then
       raise exception 'Teams can only change while the week is a draft' using errcode = 'P0001';
     end if;
+    if new.featured <> old.featured then
+      if old.kickoff_at <= now() then
+        raise exception 'This game has kicked off; it can''t be featured or unfeatured' using errcode = 'P0001';
+      end if;
+      if not new.featured then
+        if exists (select 1 from public.lines where game_id = new.id and type <> 'spread' and status <> 'void') then
+          raise exception 'Void this game''s totals and props before unfeaturing it' using errcode = 'P0001';
+        end if;
+        if exists (select 1 from public.picks where game_id = new.id) then
+          raise exception 'Players have already picked this game; it stays featured' using errcode = 'P0001';
+        end if;
+      end if;
+    end if;
   end if;
   if (new.home_score is not null or new.away_score is not null) and new.kickoff_at > now() then
     raise exception 'Scores can only be entered after kickoff' using errcode = 'P0001';
@@ -171,7 +188,12 @@ begin
   if w.status <> 'published' then
     raise exception 'Only a published week can be finalized' using errcode = 'P0001';
   end if;
-  select count(distinct (game_id, market_key)) into v_left from public.lines where week_id = p_week and status in ('open', 'needs_review');
+  -- Only markets someone actually picked or locked need a result.
+  select count(distinct (l.game_id, l.market_key)) into v_left
+    from public.lines l
+   where l.week_id = p_week and l.status in ('open', 'needs_review')
+     and (exists (select 1 from public.picks p where p.game_id = l.game_id and p.market_key = l.market_key)
+          or (l.type = 'spread' and exists (select 1 from public.locks k where k.game_id = l.game_id)));
   if v_left > 0 then
     raise exception '% line(s) still need a result', v_left using errcode = 'P0001';
   end if;
