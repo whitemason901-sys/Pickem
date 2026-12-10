@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/AppHeader";
 import { PickSheet, type LockGame, type MyPick, type SheetGame } from "@/components/PickSheet";
@@ -78,6 +79,9 @@ export default async function WeekPage({ params }: { params: Promise<{ leagueId:
     <>
       <AppHeader title={`Week ${week.week_number}`} back={`/l/${leagueId}`} />
       <main className="mx-auto flex max-w-lg flex-col gap-3 p-4">
+        <Link href={`/l/${leagueId}/week/${weekId}/results`} className="self-end text-sm text-emerald-700 underline">
+          Results & everyone&apos;s picks →
+        </Link>
         <p className="text-sm text-neutral-500">
           Pick a side on every line below, then pick one 🔒 Mortal Lock from any game&apos;s spread: +2 if right, −1 if wrong. Each game locks at kickoff.
         </p>

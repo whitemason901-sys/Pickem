@@ -18,13 +18,19 @@ export default async function LeaguePage({ params }: { params: Promise<{ leagueI
     <>
       <AppHeader title={league.name} back="/" />
       <main className="mx-auto flex max-w-lg flex-col gap-4 p-4">
+        <Link href={`/l/${league.id}/standings`} className="btn-primary flex items-center justify-center">
+          Season standings
+        </Link>
         {weeks?.length ? (
           <ul className="flex flex-col gap-2">
             {weeks.map((w, i) => (
-              <li key={w.id}>
-                <Link href={`/l/${league.id}/week/${w.id}`} className={`card flex items-center justify-between ${i === 0 ? "border-emerald-500" : ""}`}>
+              <li key={w.id} className={`card flex items-center justify-between gap-2 ${i === 0 ? "border-emerald-500" : ""}`}>
+                <Link href={`/l/${league.id}/week/${w.id}`} className="flex flex-1 items-baseline gap-2">
                   <span className="font-semibold">Week {w.week_number}</span>
                   <span className="text-xs uppercase text-neutral-500">{w.status === "final" ? "Final" : i === 0 ? "This week" : ""}</span>
+                </Link>
+                <Link href={`/l/${league.id}/week/${w.id}/results`} className="text-sm text-emerald-700 underline">
+                  Results
                 </Link>
               </li>
             ))}
@@ -47,7 +53,7 @@ export default async function LeaguePage({ params }: { params: Promise<{ leagueI
           </ul>
         </section>
 
-        <p className="text-xs text-neutral-500">Pick a side on every line each week, and make one your Mortal Lock.</p>
+        <p className="text-xs text-neutral-500">Pick a side on every featured line each week, plus one Mortal Lock on any game&apos;s spread.</p>
 
         {isCommissioner && (
           <Link href={`/l/${league.id}/admin`} className="btn-secondary flex items-center justify-center">
