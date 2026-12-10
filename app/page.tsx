@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/ActionForm";
+import { InstallHint } from "@/components/InstallHint";
 import { updateProfileAction } from "@/lib/actions/leagues";
 import { AppHeader } from "@/components/AppHeader";
 import { requireUser } from "@/lib/supabase/server";
@@ -20,6 +21,7 @@ export default async function Home() {
     <>
       <AppHeader title="Mortal Lock" brand />
       <main className="mx-auto flex max-w-lg flex-col gap-4 p-4">
+        <InstallHint />
         {needsName && (
           <section className="card flex flex-col gap-1">
             <h2 className="font-semibold">Pick your name</h2>
