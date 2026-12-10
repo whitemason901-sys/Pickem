@@ -39,7 +39,7 @@ export async function deleteWeekAction(leagueId: string, weekId: string) {
   const { error } = await supabase.from("weeks").delete().eq("id", weekId);
   if (error) throw new Error(error.message);
   refresh(leagueId);
-  redirect(`/l/${leagueId}/admin`);
+  redirect(`/l/${leagueId}/commish`);
 }
 
 export async function addGameAction(leagueId: string, weekId: string, _: ActionState, form: FormData): Promise<ActionState> {

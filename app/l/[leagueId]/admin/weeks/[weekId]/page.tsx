@@ -55,7 +55,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
 
   return (
     <>
-      <AppHeader title={`Week ${week.week_number} · ${week.season}`} back={`/l/${leagueId}/admin`} />
+      <AppHeader title={`Week ${week.week_number} · ${week.season}`} back={`/l/${leagueId}/commish`} />
       <main className="mx-auto flex max-w-lg flex-col gap-4 p-4 pb-24">
         <section className="card flex flex-col gap-3">
           <div className="flex items-center justify-between">
@@ -97,7 +97,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
               <Link href={`/l/${leagueId}/admin/weeks/${weekId}/grade`} className="btn-primary flex items-center justify-center">
                 Enter results
               </Link>
-              <Link href={`/l/${leagueId}/week/${weekId}`} className="text-sm underline">
+              <Link href={`/l/${leagueId}?week=${weekId}`} className="text-sm underline">
                 View as a player
               </Link>
             </div>

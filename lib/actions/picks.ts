@@ -24,6 +24,6 @@ export async function savePicksAction(
     if (error.code === "23505") return { error: "You can only pick one side of each line." };
     return { error: error.message };
   }
-  revalidatePath(`/l/${leagueId}/week/${weekId}`);
+  revalidatePath(`/l/${leagueId}`, "layout");
   return { ok: true };
 }

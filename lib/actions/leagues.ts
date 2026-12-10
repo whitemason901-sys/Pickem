@@ -40,7 +40,7 @@ export async function updateLeagueAction(leagueId: string, _: ActionState, form:
 export async function rotateInviteAction(leagueId: string) {
   const { supabase } = await requireUser();
   await supabase.rpc("rotate_invite_code", { p_league: leagueId });
-  revalidatePath(`/l/${leagueId}/admin`);
+  revalidatePath(`/l/${leagueId}`, "layout");
 }
 
 export async function setRoleAction(leagueId: string, userId: string, role: "commissioner" | "player") {
