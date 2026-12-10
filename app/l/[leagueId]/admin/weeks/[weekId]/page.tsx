@@ -59,7 +59,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
       <main className="mx-auto flex max-w-lg flex-col gap-4 p-4 pb-24">
         <section className="card flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${isDraft ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${isDraft ? "bg-amber-400/15 text-amber-300" : "bg-neutral-800 text-neutral-300"}`}>
               {week.status}
             </span>
             <span className="text-sm text-neutral-500">
@@ -88,7 +88,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
                 </p>
               </ActionForm>
               <form action={deleteWeekAction.bind(null, leagueId, weekId)}>
-                <button className="text-sm text-red-600 underline">Delete draft week</button>
+                <button className="text-sm text-red-400 underline">Delete draft week</button>
               </form>
             </>
           )}
@@ -107,7 +107,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
         <section className="card flex flex-col gap-3">
           <h2 className="font-semibold">Import from ESPN</h2>
           {feed.error ? (
-            <p className="text-sm text-amber-700">ESPN feed unavailable right now ({feed.error}). Add games by hand at the bottom.</p>
+            <p className="text-sm text-amber-400">ESPN feed unavailable right now ({feed.error}). Add games by hand at the bottom.</p>
           ) : importable.length === 0 ? (
             <p className="text-sm text-neutral-500">
               {feed.games.length ? "Every upcoming game is already in this week." : `ESPN has no games for ${week.season} week ${week.week_number}.`}
@@ -153,13 +153,13 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
                 <h2 className="text-lg font-bold">
                   {g.featured && <span className="text-amber-500">★ </span>}
                   {g.away_team} @ {g.home_team}
-                  {week.tiebreaker_game_id === g.id && <span className="ml-2 text-xs font-normal text-emerald-600">tiebreaker</span>}
+                  {week.tiebreaker_game_id === g.id && <span className="ml-2 text-xs font-normal text-brand">tiebreaker</span>}
                 </h2>
                 <LocalTime iso={g.kickoff_at} className="text-right text-xs text-neutral-500" />
               </div>
-              {started && <p className="text-xs font-semibold text-amber-700">Kicked off: lines are locked for picking.</p>}
+              {started && <p className="text-xs font-semibold text-amber-400">Kicked off: lines are locked for picking.</p>}
               {f && !started && (f.homeSpread != null || f.total != null) && (
-                <p className={`text-xs ${spreadMoved ? "font-semibold text-amber-700" : "text-neutral-500"}`}>
+                <p className={`text-xs ${spreadMoved ? "font-semibold text-amber-400" : "text-neutral-500"}`}>
                   ESPN now: {f.homeSpread != null ? favoriteSpread(g.home_team, g.away_team, f.homeSpread) : "no spread"}
                   {f.total != null && ` · O/U ${f.total}`}
                   {spreadMoved && " (moved: use Change below if you want the new number)"}
@@ -215,7 +215,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
                         <ActionForm
                           action={voidMarketAction.bind(null, leagueId, sides[0].id)}
                           submitLabel="Void"
-                          submitClassName={`${small} text-red-600`}
+                          submitClassName={`${small} text-red-400`}
                           className="flex flex-wrap items-center gap-2"
                         >
                           <input name="reason" placeholder="Reason (optional)" className="input flex-1" />
@@ -227,7 +227,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
                     <ActionForm
                       action={voidMarketAction.bind(null, leagueId, sides[0].id)}
                       submitLabel="Void"
-                      submitClassName={`${small} mt-2 text-red-600`}
+                      submitClassName={`${small} mt-2 text-red-400`}
                       className="flex flex-wrap items-center gap-2"
                     >
                       <input name="reason" placeholder="Reason (optional)" className="input mt-2 flex-1" />
@@ -251,7 +251,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
 
               {!started && (
                 <details>
-                  <summary className="cursor-pointer text-sm font-semibold text-emerald-700">+ Add market</summary>
+                  <summary className="cursor-pointer text-sm font-semibold text-brand">+ Add market</summary>
                   <div className="mt-2">
                     <ActionForm action={addMarketAction.bind(null, leagueId, g.id)} submitLabel="Post market">
                       <MarketFields home={g.home_team} away={g.away_team} spreadOnly={!g.featured} />
@@ -269,7 +269,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
                   </ActionForm>
                   {isDraft && (
                     <form action={deleteGameAction.bind(null, leagueId, g.id)}>
-                      <button className="text-sm text-red-600 underline">Delete game</button>
+                      <button className="text-sm text-red-400 underline">Delete game</button>
                     </form>
                   )}
                 </div>

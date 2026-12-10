@@ -99,7 +99,7 @@ export default async function AdminPage({ params }: { params: Promise<{ leagueId
                 </form>
                 {m.user_id !== user.id && (
                   <form action={removeMemberAction.bind(null, league.id, m.user_id)}>
-                    <button className="text-sm text-red-600 underline">Remove</button>
+                    <button className="text-sm text-red-400 underline">Remove</button>
                   </form>
                 )}
               </li>

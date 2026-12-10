@@ -87,7 +87,7 @@ export default async function WeekResultsPage({ params }: { params: Promise<{ le
             </thead>
             <tbody>
               {res.rows.map((r) => (
-                <tr key={r.userId} className={`border-b border-neutral-100 last:border-0 dark:border-neutral-900 ${r.userId === user.id ? "bg-emerald-50 dark:bg-emerald-950" : ""}`}>
+                <tr key={r.userId} className={`border-b border-neutral-100 last:border-0 dark:border-neutral-900 ${r.userId === user.id ? "bg-brand/10" : ""}`}>
                   <td className="py-2.5 pl-4 pr-1 text-neutral-500">{r.rank}</td>
                   <td className="px-1 font-medium">
                     {isFinal && r.isWinner && "🏆 "}

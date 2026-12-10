@@ -29,9 +29,9 @@ export default async function JoinPage({
             </form>
           </div>
         ) : (
-          <p className="text-red-600">This invite link is invalid or was reset. Ask the commissioner for a new one.</p>
+          <p className="text-red-400">This invite link is invalid or was reset. Ask the commissioner for a new one.</p>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-400">{error}</p>}
       </main>
     </>
   );

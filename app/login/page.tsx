@@ -53,7 +53,12 @@ function LoginForm() {
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 p-6">
-      <h1 className="text-3xl font-bold">Mortal Lock</h1>
+      <div className="mb-2 text-center">
+        <h1 className="text-5xl font-extrabold tracking-tight">
+          Mortal <span className="text-brand">Lock</span>
+        </h1>
+        <p className="mt-2 text-sm text-neutral-500">Weekly NFL picks with your crew.</p>
+      </div>
       {!sent ? (
         <form onSubmit={sendLink} className="flex flex-col gap-3">
           <label className="text-sm font-medium" htmlFor="email">
@@ -99,7 +104,7 @@ function LoginForm() {
           </button>
         </form>
       )}
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-400">{error}</p>}
     </main>
   );
 }

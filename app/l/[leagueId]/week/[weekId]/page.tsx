@@ -79,7 +79,7 @@ export default async function WeekPage({ params }: { params: Promise<{ leagueId:
     <>
       <AppHeader title={`Week ${week.week_number}`} back={`/l/${leagueId}`} />
       <main className="mx-auto flex max-w-lg flex-col gap-3 p-4">
-        <Link href={`/l/${leagueId}/week/${weekId}/results`} className="self-end text-sm text-emerald-700 underline">
+        <Link href={`/l/${leagueId}/week/${weekId}/results`} className="self-end text-sm font-semibold text-brand">
           Results & everyone&apos;s picks →
         </Link>
         <p className="text-sm text-neutral-500">

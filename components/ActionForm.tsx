@@ -23,8 +23,8 @@ export function ActionForm({
       <button disabled={pending} className={submitClassName}>
         {pending ? "Saving…" : submitLabel}
       </button>
-      {state?.error && <p className="basis-full text-sm text-red-600">{state.error}</p>}
-      {state?.ok && <p className="basis-full text-sm text-emerald-600">{state.ok}</p>}
+      {state?.error && <p className="basis-full text-sm text-red-400">{state.error}</p>}
+      {state?.ok && <p className="basis-full text-sm text-green-400">{state.ok}</p>}
     </form>
   );
 }

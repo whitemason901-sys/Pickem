@@ -12,8 +12,8 @@ export default async function ProfilePage() {
       <AppHeader title="Profile" back="/" />
       <main className="mx-auto flex max-w-lg flex-col gap-6 p-4">
         <p className="text-sm text-neutral-500">Signed in as {user.email}</p>
-        <ActionForm action={updateProfileAction} submitLabel="Save">
-          <label className="text-sm font-medium" htmlFor="dn">Display name (what your league sees)</label>
+        <ActionForm action={updateProfileAction} submitLabel="Save name">
+          <label className="text-sm font-medium" htmlFor="dn">Your name (shown to your league instead of your email)</label>
           <input id="dn" name="display_name" defaultValue={profile?.display_name ?? ""} maxLength={40} required className="input" />
         </ActionForm>
         <form action="/auth/signout" method="post">

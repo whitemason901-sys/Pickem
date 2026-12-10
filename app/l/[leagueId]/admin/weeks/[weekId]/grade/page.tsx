@@ -41,7 +41,7 @@ export default async function GradePage({ params }: { params: Promise<{ leagueId
       <main className="mx-auto flex max-w-lg flex-col gap-4 p-4 pb-24">
         <section className="card flex flex-col gap-2">
           {week.status === "final" ? (
-            <p className="font-semibold text-emerald-700">Week is final. You can still correct results; standings update automatically.</p>
+            <p className="font-semibold text-green-400">Week is final. You can still correct results; standings update automatically.</p>
           ) : (
             <>
               <p className="text-sm">
@@ -71,7 +71,7 @@ export default async function GradePage({ params }: { params: Promise<{ leagueId
                 <h2 className="text-lg font-bold">
                   {g.featured && <span className="text-amber-500">★ </span>}
                   {g.away_team} @ {g.home_team}
-                  {week.tiebreaker_game_id === g.id && <span className="ml-2 text-xs font-normal text-emerald-600">tiebreaker</span>}
+                  {week.tiebreaker_game_id === g.id && <span className="ml-2 text-xs font-normal text-brand">tiebreaker</span>}
                 </h2>
                 {g.home_score != null ? (
                   <span className="font-semibold">
@@ -115,7 +115,7 @@ export default async function GradePage({ params }: { params: Promise<{ leagueId
                   <div key={m} className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-800">
                     <div className="mb-1 flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-neutral-500">
                       <span>{marketTitle(first)}</span>
-                      {first.grade_source === "override" && <span className="normal-case text-amber-700">overridden</span>}
+                      {first.grade_source === "override" && <span className="normal-case text-amber-400">overridden</span>}
                     </div>
                     <div className="flex flex-wrap gap-x-4 gap-y-1">
                       {sides.map((l) => (
@@ -139,7 +139,7 @@ export default async function GradePage({ params }: { params: Promise<{ leagueId
                         <ActionForm
                           action={voidMarketAction.bind(null, leagueId, first.id)}
                           submitLabel="Void: didn't play"
-                          submitClassName={`${small} text-red-600`}
+                          submitClassName={`${small} text-red-400`}
                           className="flex"
                         >
                           <input type="hidden" name="reason" value="Player did not play" />

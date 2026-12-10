@@ -123,9 +123,13 @@ export function PickSheet({
     });
   }
 
-  const pickButton = (on: boolean, disabled: boolean) =>
-    `min-h-12 rounded-lg border px-3 py-2 text-sm font-semibold transition ${
-      on ? "border-emerald-600 bg-emerald-600 text-white" : "border-neutral-300 bg-white dark:border-neutral-700 dark:bg-neutral-900"
+  const pickButton = (on: boolean, disabled: boolean, solid = false) =>
+    `min-h-12 rounded-xl border px-3 py-2 text-sm font-semibold ${
+      on
+        ? solid
+          ? "border-brand bg-brand text-white"
+          : "border-brand bg-brand/15 text-white"
+        : "border-neutral-800 bg-neutral-950 text-neutral-200"
     } ${disabled && !on ? "opacity-40" : ""}`;
 
   return (
@@ -139,17 +143,17 @@ export function PickSheet({
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="font-bold">
                 {g.away_team} @ {g.home_team}
-                {g.id === tiebreakerGameId && <span className="ml-2 text-xs font-normal text-emerald-600">tiebreaker</span>}
+                {g.id === tiebreakerGameId && <span className="ml-2 text-xs font-normal text-brand">tiebreaker</span>}
               </h2>
               {g.started ? (
-                <span className="text-xs font-semibold uppercase text-amber-700">Locked</span>
+                <span className="text-xs font-semibold uppercase text-amber-400">Locked</span>
               ) : (
                 <LocalTime iso={g.kickoff_at} className="text-xs text-neutral-500" />
               )}
             </div>
 
             {voidedMine.map((p) => (
-              <p key={p.line_id} className="rounded-lg bg-amber-50 p-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+              <p key={p.line_id} className="rounded-lg bg-amber-400/10 p-2 text-sm text-amber-200">
                 Your pick <s>{p.label}</s> was voided (the number changed). {g.started ? "It scores 0." : "Pick again below."}
               </p>
             ))}
@@ -234,7 +238,7 @@ export function PickSheet({
           </p>
         </div>
         {myLock?.voided && lock === myLock.line_id && (
-          <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          <p className="rounded-lg bg-amber-400/10 p-2 text-sm text-amber-200">
             Your lock <s>{myLock.label}</s> was voided (the number changed). {lockFrozen ? "It scores 0." : "Pick it again below."}
           </p>
         )}
@@ -245,7 +249,7 @@ export function PickSheet({
                 {g.away_team} @ {g.home_team}
               </span>
               {g.started ? (
-                <span className="text-xs font-semibold uppercase text-amber-700">Locked</span>
+                <span className="text-xs font-semibold uppercase text-amber-400">Locked</span>
               ) : (
                 <LocalTime iso={g.kickoff_at} className="text-xs text-neutral-500" />
               )}
@@ -258,7 +262,7 @@ export function PickSheet({
                   const on = lock === l.id;
                   const disabled = g.started || lockFrozen;
                   return (
-                    <button key={l.id} type="button" disabled={disabled} onClick={() => chooseLock(g, l)} aria-pressed={on} className={pickButton(on, disabled)}>
+                    <button key={l.id} type="button" disabled={disabled} onClick={() => chooseLock(g, l)} aria-pressed={on} className={pickButton(on, disabled, true)}>
                       {on && "🔒 "}
                       {formatSide(l, g)}
                       {on && l.status !== "open" && (
@@ -287,13 +291,13 @@ export function PickSheet({
               {picked}/{totalMarkets} picked
             </div>
             {lockLine && lockGame ? (
-              <div className="text-emerald-700">🔒 {formatSide(lockLine, lockGame)}</div>
+              <div className="font-semibold text-brand">🔒 {formatSide(lockLine, lockGame)}</div>
             ) : (
-              <a href="#lock" className="text-amber-700 underline">
+              <a href="#lock" className="text-amber-400 underline">
                 No Mortal Lock yet
               </a>
             )}
-            {message?.error && <div className="text-red-600">{message.error}</div>}
+            {message?.error && <div className="text-red-400">{message.error}</div>}
           </div>
           <button onClick={save} disabled={pending || !dirty} className="btn-primary min-w-28">
             {pending ? "Saving…" : dirty || picked === 0 ? "Save picks" : message?.ok ? "Saved ✓" : "Saved"}

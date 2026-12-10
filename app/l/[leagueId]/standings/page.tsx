@@ -40,7 +40,7 @@ export default async function StandingsPage({
               <Link
                 key={s}
                 href={`/l/${leagueId}/standings?season=${s}`}
-                className={`rounded-full px-3 py-1 text-sm ${s === season ? "bg-emerald-600 text-white" : "bg-neutral-200 dark:bg-neutral-800"}`}
+                className={`rounded-full px-3 py-1 text-sm ${s === season ? "bg-brand text-white" : "bg-neutral-800 text-neutral-300"}`}
               >
                 {s}
               </Link>
@@ -69,7 +69,7 @@ export default async function StandingsPage({
                 </thead>
                 <tbody>
                   {rows.map((r) => (
-                    <tr key={r.userId} className={`border-b border-neutral-100 last:border-0 dark:border-neutral-900 ${r.userId === user.id ? "bg-emerald-50 dark:bg-emerald-950" : ""}`}>
+                    <tr key={r.userId} className={`border-b border-neutral-100 last:border-0 dark:border-neutral-900 ${r.userId === user.id ? "bg-brand/10" : ""}`}>
                       <td className="py-2.5 pl-4 pr-1 text-neutral-500">{r.rank}</td>
                       <td className="px-1 font-medium">{r.name}</td>
                       <td className="px-1 text-right font-bold tabular-nums">{r.points}</td>
