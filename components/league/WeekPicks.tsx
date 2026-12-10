@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PickSheet, type LockGame, type MyPick, type SheetGame } from "@/components/PickSheet";
 import { formatLine, formatSide, sortLines } from "@/lib/format";
@@ -76,9 +75,6 @@ export async function WeekPicks({ leagueId, weekId }: { leagueId: string; weekId
 
   return (
     <div className="flex flex-col gap-3">
-        <Link href={`/l/${leagueId}/scoreboard?week=${weekId}`} className="self-end text-sm font-semibold text-brand">
-          Everyone&apos;s picks →
-        </Link>
         <p className="text-sm text-neutral-500">
           Pick a side on every line below, then pick one 🔒 Mortal Lock from any game&apos;s spread: +2 if right, −1 if wrong. Each game locks at kickoff.
         </p>
