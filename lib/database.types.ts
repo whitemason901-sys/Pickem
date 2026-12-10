@@ -347,6 +347,12 @@ isOneToOne: false
 "create_league":
 { Args: { "p_name": string }; Returns: string
                            },
+"cron_apply_grades":
+{ Args: { "p_away": number,"p_game": string,"p_grades"?: Json,"p_home": number,"p_secret": string }; Returns: number
+                           },
+"cron_games_to_grade":
+{ Args: { "p_secret": string }; Returns: Json
+                           },
 "finalize_week":
 { Args: { "p_week": string }; Returns: undefined
                            },

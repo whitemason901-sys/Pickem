@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/actions/leagues";
 import { NFL_TEAMS, PROP_STATS } from "@/lib/nfl";
+import { fetchSlate, matchFeed } from "@/lib/feed/fetch";
 
 const weekPath = (leagueId: string, weekId: string) => `/l/${leagueId}/admin/weeks/${weekId}`;
 
@@ -73,8 +74,10 @@ export async function setFeaturedAction(leagueId: string, gameId: string, featur
   const { error, count } = await supabase.from("games").update({ featured }, { count: "exact" }).eq("id", gameId);
   if (error) return { error: error.message };
   if (!count) return { error: "Not allowed." };
+  let note = "";
+  if (featured) note = await postFeedTotal(supabase, gameId);
   refresh(leagueId);
-  return { ok: featured ? "Featured." : "Now lock only." };
+  return { ok: featured ? `Featured.${note}` : "Now lock only." };
 }
 
 export async function deleteGameAction(leagueId: string, gameId: string) {
@@ -150,4 +153,24 @@ export async function publishWeekAction(leagueId: string, weekId: string): Promi
   if (error) return { error: error.message };
   refresh(leagueId);
   return { ok: "Published. Players can see the slate." };
+}
+
+/** When a game is starred, post ESPN's over/under for it too (if it has one and no total is posted). */
+async function postFeedTotal(supabase: Awaited<ReturnType<typeof requireUser>>["supabase"], gameId: string): Promise<string> {
+  const { data: g } = await supabase
+    .from("games")
+    .select("id, home_team, away_team, external_id, kickoff_at, weeks!games_week_id_fkey(season, week_number)")
+    .eq("id", gameId)
+    .maybeSingle();
+  if (!g?.weeks || new Date(g.kickoff_at).getTime() <= Date.now()) return "";
+  const { count } = await supabase.from("lines").select("id", { count: "exact", head: true }).eq("game_id", gameId).eq("type", "total").neq("status", "void");
+  if (count) return "";
+  try {
+    const f = matchFeed(g, await fetchSlate(g.weeks.season, g.weeks.week_number));
+    if (f?.total == null) return " ESPN has no over/under for it yet: add the total by hand.";
+    const { error } = await supabase.rpc("add_market", { p_game: gameId, p_type: "total", p_number: f.total });
+    return error ? ` Couldn't post ESPN's total: ${error.message}` : ` Over/under ${f.total} posted from ESPN.`;
+  } catch {
+    return " ESPN feed unavailable: add the total by hand.";
+  }
 }

@@ -115,7 +115,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
           ) : (
             <ActionForm action={importGamesAction.bind(null, leagueId, weekId)} submitLabel={`Import games with spreads`}>
               <p className="text-xs text-neutral-500">
-                Games come in lock-only with the current spread{feed.games[0]?.oddsProvider ? ` (${feed.games[0].oddsProvider})` : ""}. Then ★ feature the ones to pick.
+                Games come in lock-only with the current spread{feed.games[0]?.oddsProvider ? ` (${feed.games[0].oddsProvider})` : ""}. ★ Feature the ones to pick: that also posts ESPN&apos;s over/under.
               </p>
               <ul className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800">
                 {importable.map((f) => (
