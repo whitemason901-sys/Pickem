@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ResultBadge } from "@/components/ResultBadge";
-import { formatLine } from "@/lib/format";
+import { formatLine, weekLabel } from "@/lib/format";
 import { loadLeague } from "@/lib/league";
 import { loadWeekInputs, memberList } from "@/lib/results";
 import { weeklyResults, type PickTally } from "@/lib/scoring";
@@ -134,7 +134,7 @@ export async function WeekResults({ leagueId, weekId }: { leagueId: string; week
         </section>
 
         <Link href={`/l/${leagueId}?week=${weekId}`} className="btn-secondary flex items-center justify-center">
-          My Week {week.week_number} picks
+          My {weekLabel(week.week_number)} picks
         </Link>
     </div>
   );

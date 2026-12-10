@@ -59,3 +59,10 @@ export function sortLines<T extends LineLike & { created_at: string }>(lines: T[
       SIDE_ORDER[a.side] - SIDE_ORDER[b.side],
   );
 }
+
+const PLAYOFF_ROUNDS: Record<number, string> = { 19: "Wild Card", 20: "Divisional", 21: "Conference Championship", 22: "Super Bowl" };
+
+/** "Week 14", or the playoff round's name for weeks 19+. */
+export function weekLabel(weekNumber: number): string {
+  return PLAYOFF_ROUNDS[weekNumber] ?? `Week ${weekNumber}`;
+}

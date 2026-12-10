@@ -1,3 +1,4 @@
+import { weekLabel } from "@/lib/format";
 import { SeasonStandings } from "@/components/league/SeasonStandings";
 import { WeekChips } from "@/components/league/WeekChips";
 import { WeekResults } from "@/components/league/WeekResults";
@@ -28,7 +29,7 @@ export default async function ScoreboardTab({
       <WeekChips
         items={[
           { key: "season", label: "Season", href: base, active: !week },
-          ...(weeks ?? []).map((w) => ({ key: w.id, label: `Week ${w.week_number}`, href: `${base}?week=${w.id}`, active: w.id === week?.id })),
+          ...(weeks ?? []).map((w) => ({ key: w.id, label: weekLabel(w.week_number), href: `${base}?week=${w.id}`, active: w.id === week?.id })),
         ]}
       />
       {week ? <WeekResults leagueId={leagueId} weekId={week.id} /> : <SeasonStandings leagueId={leagueId} seasonParam={season} />}

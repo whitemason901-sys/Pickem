@@ -6,7 +6,7 @@ import { ResultBadge } from "@/components/ResultBadge";
 import { voidMarketAction } from "@/lib/actions/admin";
 import { syncScoresAction } from "@/lib/actions/feed";
 import { finalizeWeekAction, gradeGameAction, gradePropAction, overrideMarketAction } from "@/lib/actions/grading";
-import { formatSide, marketTitle, sortLines } from "@/lib/format";
+import { formatSide, marketTitle, sortLines, weekLabel } from "@/lib/format";
 import { loadLeague } from "@/lib/league";
 
 const small = "btn-secondary min-h-10 px-3 text-sm";
@@ -37,7 +37,7 @@ export default async function GradePage({ params }: { params: Promise<{ leagueId
 
   return (
     <>
-      <AppHeader title={`Results · Week ${week.week_number}`} back={`/l/${leagueId}/admin/weeks/${weekId}`} />
+      <AppHeader title={`Results · ${weekLabel(week.week_number)}`} back={`/l/${leagueId}/admin/weeks/${weekId}`} />
       <main className="mx-auto flex max-w-lg flex-col gap-4 p-4 pb-24">
         <section className="card flex flex-col gap-2">
           {week.status === "final" ? (

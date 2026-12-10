@@ -19,7 +19,7 @@ import {
 } from "@/lib/actions/admin";
 import { addFeedTotalAction, importGamesAction } from "@/lib/actions/feed";
 import { matchFeed, trySlate } from "@/lib/feed/fetch";
-import { favoriteSpread, formatLine, formatSide, marketTitle, sortLines } from "@/lib/format";
+import { favoriteSpread, formatLine, formatSide, marketTitle, sortLines, weekLabel } from "@/lib/format";
 import { loadLeague } from "@/lib/league";
 import { NFL_TEAMS } from "@/lib/nfl";
 import type { Database } from "@/lib/database.types";
@@ -55,7 +55,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
 
   return (
     <>
-      <AppHeader title={`Week ${week.week_number} · ${week.season}`} back={`/l/${leagueId}/commish`} />
+      <AppHeader title={`${weekLabel(week.week_number)} · ${week.season}`} back={`/l/${leagueId}/commish`} />
       <main className="mx-auto flex max-w-lg flex-col gap-4 p-4 pb-24">
         <section className="card flex flex-col gap-3">
           <div className="flex items-center justify-between">

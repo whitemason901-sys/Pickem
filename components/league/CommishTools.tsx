@@ -1,3 +1,4 @@
+import { weekLabel } from "@/lib/format";
 import { headers } from "next/headers";
 import { ActionForm } from "@/components/ActionForm";
 import { CopyButton } from "@/components/CopyButton";
@@ -36,7 +37,7 @@ export async function CommishTools({ leagueId }: { leagueId: string }) {
               {weeks.map((w) => (
                 <li key={w.id}>
                   <Link href={`/l/${league.id}/admin/weeks/${w.id}`} className="flex justify-between rounded-lg px-2 py-2 hover:bg-neutral-800">
-                    <span>Week {w.week_number} · {w.season}</span>
+                    <span>{weekLabel(w.week_number)} · {w.season}</span>
                     <span className="text-xs uppercase text-neutral-500">{w.status}</span>
                   </Link>
                 </li>
@@ -52,7 +53,7 @@ export async function CommishTools({ leagueId }: { leagueId: string }) {
             <summary className="cursor-pointer text-sm text-neutral-400">Add a week by hand</summary>
             <ActionForm action={createWeekAction.bind(null, league.id)} submitLabel="Create week" className="mt-2 grid grid-cols-2 gap-2">
               <input name="season" type="number" defaultValue={currentSeason()} aria-label="Season" className="input" />
-              <input name="week_number" type="number" min={1} max={25} defaultValue={Math.min(nextWeek, 25)} aria-label="Week number" className="input" />
+              <input name="week_number" type="number" min={1} max={22} defaultValue={Math.min(nextWeek, 22)} aria-label="Week number" className="input" />
             </ActionForm>
           </details>
         </section>

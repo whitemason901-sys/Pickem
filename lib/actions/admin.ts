@@ -23,8 +23,8 @@ export async function createWeekAction(leagueId: string, _: ActionState, form: F
   const { supabase } = await requireUser();
   const season = Number(form.get("season"));
   const weekNumber = Number(form.get("week_number"));
-  if (!Number.isInteger(season) || !Number.isInteger(weekNumber) || weekNumber < 1 || weekNumber > 25)
-    return { error: "Enter a valid season and week number (1–25)." };
+  if (!Number.isInteger(season) || !Number.isInteger(weekNumber) || weekNumber < 1 || weekNumber > 22)
+    return { error: "Enter a valid season and week number (1–18, playoffs 19–22)." };
   const { data, error } = await supabase
     .from("weeks")
     .insert({ league_id: leagueId, season, week_number: weekNumber })

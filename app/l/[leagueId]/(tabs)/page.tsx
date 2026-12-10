@@ -1,3 +1,4 @@
+import { weekLabel } from "@/lib/format";
 import { WeekChips } from "@/components/league/WeekChips";
 import { WeekPicks } from "@/components/league/WeekPicks";
 import { loadLeague } from "@/lib/league";
@@ -31,7 +32,7 @@ export default async function PicksTab({
       <WeekChips
         items={weeks.map((w) => ({
           key: w.id,
-          label: `Week ${w.week_number}`,
+          label: weekLabel(w.week_number),
           href: `/l/${leagueId}?week=${w.id}`,
           active: w.id === week.id,
         }))}

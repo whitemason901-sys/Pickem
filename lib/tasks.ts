@@ -1,4 +1,5 @@
 import "server-only";
+import { weekLabel } from "@/lib/format";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 
@@ -33,7 +34,7 @@ export async function commishTasks(supabase: SupabaseClient<Database>, leagueId:
     if (w.status === "draft") {
       // A skipped week stops nagging once its games are all under way.
       const stillPlayable = wg.length === 0 || wg.some((g) => new Date(g.kickoff_at).getTime() > now);
-      if (stillPlayable) tasks.push({ key: `pub-${w.id}`, text: `Week ${w.week_number} is ready: ★ your games and publish`, href: base });
+      if (stillPlayable) tasks.push({ key: `pub-${w.id}`, text: `${weekLabel(w.week_number)} is ready: ★ your games and publish`, href: base });
       continue;
     }
     const needGrading = wg.filter(
@@ -43,13 +44,13 @@ export async function commishTasks(supabase: SupabaseClient<Database>, leagueId:
       const names = needGrading.map((g) => `${g.away_team} @ ${g.home_team}`);
       tasks.push({
         key: `grade-${w.id}`,
-        text: `Week ${w.week_number}: grade ${names.length === 1 ? names[0] : `${names.length} games`}`,
+        text: `${weekLabel(w.week_number)}: grade ${names.length === 1 ? names[0] : `${names.length} games`}`,
         href: `${base}/grade`,
       });
       continue;
     }
     const allDone = wg.length > 0 && wg.every((g) => g.home_score != null && !unsettled.has(g.id));
-    if (allDone) tasks.push({ key: `fin-${w.id}`, text: `Finalize Week ${w.week_number} to crown the winner`, href: `${base}/grade` });
+    if (allDone) tasks.push({ key: `fin-${w.id}`, text: `Finalize ${weekLabel(w.week_number)} to crown the winner`, href: `${base}/grade` });
   }
   return tasks;
 }
