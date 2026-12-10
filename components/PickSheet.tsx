@@ -1,5 +1,6 @@
 "use client";
 
+import { slotLabel } from "@/lib/notify/messages";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LocalTime } from "@/components/LocalTime";
@@ -212,7 +213,11 @@ export function PickSheet({
         <section className="card">
           <label className="flex items-center justify-between gap-3 text-sm">
             <span>
-              <strong>Tiebreaker:</strong> total points in {tbGame.away_team} @ {tbGame.home_team}
+              <strong>Tiebreaker</strong>
+              <span className="text-neutral-500"> · {slotLabel(tbGame.kickoff_at)}</span>
+              <span className="block text-neutral-400">
+                Total points in {tbGame.away_team} @ {tbGame.home_team}
+              </span>
             </span>
             <input
               inputMode="numeric"

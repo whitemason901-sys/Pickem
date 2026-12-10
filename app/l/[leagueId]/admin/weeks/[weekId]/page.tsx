@@ -13,7 +13,6 @@ import {
   publishWeekAction,
   replaceMarketAction,
   setFeaturedAction,
-  setTiebreakerAction,
   updateKickoffAction,
   voidMarketAction,
 } from "@/lib/actions/admin";
@@ -21,6 +20,8 @@ import { addFeedTotalAction, importGamesAction } from "@/lib/actions/feed";
 import { matchFeed, trySlate } from "@/lib/feed/fetch";
 import { favoriteSpread, formatLine, formatSide, marketTitle, sortLines, weekLabel } from "@/lib/format";
 import { loadLeague } from "@/lib/league";
+import { slotLabel } from "@/lib/notify/messages";
+import { syncTiebreaker } from "@/lib/tiebreaker";
 import { NFL_TEAMS } from "@/lib/nfl";
 import type { Database } from "@/lib/database.types";
 
@@ -33,6 +34,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
   const { supabase, isCommissioner } = await loadLeague(leagueId);
   if (!isCommissioner) notFound();
 
+  await syncTiebreaker(supabase, weekId); // drafts: keep it on the week's last game
   const { data: week } = await supabase.from("weeks").select("*").eq("id", weekId).eq("league_id", leagueId).maybeSingle();
   if (!week) notFound();
   const [{ data: games }, { data: lines }, feed] = await Promise.all([
@@ -42,6 +44,7 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
   ]);
 
   const isDraft = week.status === "draft";
+  const tbGame = (games ?? []).find((g) => g.id === week.tiebreaker_game_id);
   const now = Date.now();
   const featuredIds = new Set((games ?? []).filter((g) => g.featured).map((g) => g.id));
   const openMarkets = new Set(
@@ -67,15 +70,17 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
             </span>
           </div>
 
-          <ActionForm action={setTiebreakerAction.bind(null, leagueId, weekId)} submitLabel="Set tiebreaker" submitClassName={small}>
-            <label className="text-sm font-medium" htmlFor="tb">Tiebreaker game (guess total points)</label>
-            <select id="tb" name="game_id" defaultValue={week.tiebreaker_game_id ?? ""} className="input">
-              <option value="" disabled>Choose a game…</option>
-              {(games ?? []).map((g) => (
-                <option key={g.id} value={g.id}>{g.away_team} @ {g.home_team}</option>
-              ))}
-            </select>
-          </ActionForm>
+          <p className="text-sm">
+            <span className="font-medium">Tiebreaker: </span>
+            {tbGame ? (
+              <>
+                {slotLabel(tbGame.kickoff_at)} · {tbGame.away_team} @ {tbGame.home_team}
+              </>
+            ) : (
+              <span className="text-neutral-500">the week&apos;s last game, once games are added</span>
+            )}
+            <span className="block text-xs text-neutral-500">Always the last game of the week. Players guess its total points.</span>
+          </p>
 
           {isDraft && (
             <>

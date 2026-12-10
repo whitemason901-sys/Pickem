@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 import { weeksToPrepare } from "./espn";
 import { fetchCalendar, fetchSlate, matchFeed } from "./fetch";
+import { syncTiebreaker } from "@/lib/tiebreaker";
 
 /**
  * Keeps a league's upcoming weeks ready without the commissioner creating them:
@@ -63,4 +64,5 @@ async function syncDraftWeek(supabase: SupabaseClient<Database>, weekId: string,
       await supabase.rpc("add_market", { p_game: gameId, p_type: "spread", p_number: f.homeSpread });
     }
   }
+  await syncTiebreaker(supabase, weekId);
 }

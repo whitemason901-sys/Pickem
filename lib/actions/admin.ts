@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/actions/leagues";
 import { NFL_TEAMS, PROP_STATS } from "@/lib/nfl";
 import { fetchSlate, matchFeed } from "@/lib/feed/fetch";
+import { syncTiebreaker } from "@/lib/tiebreaker";
 
 const weekPath = (leagueId: string, weekId: string) => `/l/${leagueId}/admin/weeks/${weekId}`;
 
@@ -137,18 +138,9 @@ export async function voidMarketAction(leagueId: string, lineId: string, _: Acti
   return { ok: "Voided." };
 }
 
-export async function setTiebreakerAction(leagueId: string, weekId: string, _: ActionState, form: FormData): Promise<ActionState> {
-  const { supabase } = await requireUser();
-  const gameId = String(form.get("game_id") ?? "");
-  if (!gameId) return { error: "Pick a game." };
-  const { error } = await supabase.from("weeks").update({ tiebreaker_game_id: gameId }).eq("id", weekId);
-  if (error) return { error: error.message };
-  refresh(leagueId);
-  return { ok: "Tiebreaker game set." };
-}
-
 export async function publishWeekAction(leagueId: string, weekId: string): Promise<ActionState> {
   const { supabase } = await requireUser();
+  await syncTiebreaker(supabase, weekId);
   const { error } = await supabase.rpc("publish_week", { p_week: weekId });
   if (error) return { error: error.message };
   refresh(leagueId);

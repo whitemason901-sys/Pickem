@@ -33,11 +33,14 @@ export function minutesUntil(kickoffIso: string, now: Date): number {
   return Math.max(1, Math.ceil((new Date(kickoffIso).getTime() - now.getTime()) / 60_000));
 }
 
-/** "45 min", "1 hr", "3 hrs". */
+/** "45 min", "1 hr", "3 hrs", then "2 days" from 48 hours out. */
 export function untilText(minutes: number): string {
   if (minutes < 60) return `${minutes} min`;
-  const h = Math.round(minutes / 60);
-  return `${h} hr${h === 1 ? "" : "s"}`;
+  if (minutes < 48 * 60) {
+    const h = Math.round(minutes / 60);
+    return `${h} hr${h === 1 ? "" : "s"}`;
+  }
+  return `${Math.round(minutes / 1440)} days`;
 }
 
 const picks = (n: number) => `${n} pick${n === 1 ? "" : "s"}`;

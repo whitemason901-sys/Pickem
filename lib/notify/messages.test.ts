@@ -32,6 +32,9 @@ describe("time until kickoff", () => {
   it("switches to hours at 60 minutes", () => {
     expect([45, 59, 60, 89, 90, 170, 180].map(untilText)).toEqual(["45 min", "59 min", "1 hr", "1 hr", "2 hrs", "3 hrs", "3 hrs"]);
   });
+  it("switches to days from 48 hours out", () => {
+    expect([47 * 60, 48 * 60, 178 * 60].map(untilText)).toEqual(["47 hrs", "2 days", "7 days"]);
+  });
 });
 
 describe("reminder wording", () => {
