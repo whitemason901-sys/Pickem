@@ -29,11 +29,13 @@ export async function commishTasks(supabase: SupabaseClient<Database>, leagueId:
 
   for (const w of weeks) {
     const base = `/l/${leagueId}/admin/weeks/${w.id}`;
+    const wg = (games ?? []).filter((g) => g.week_id === w.id && g.status !== "postponed" && g.status !== "canceled");
     if (w.status === "draft") {
-      tasks.push({ key: `pub-${w.id}`, text: `Publish Week ${w.week_number} so everyone can pick`, href: base });
+      // A skipped week stops nagging once its games are all under way.
+      const stillPlayable = wg.length === 0 || wg.some((g) => new Date(g.kickoff_at).getTime() > now);
+      if (stillPlayable) tasks.push({ key: `pub-${w.id}`, text: `Week ${w.week_number} is ready: ★ your games and publish`, href: base });
       continue;
     }
-    const wg = (games ?? []).filter((g) => g.week_id === w.id && g.status !== "postponed" && g.status !== "canceled");
     const needGrading = wg.filter(
       (g) => new Date(g.kickoff_at).getTime() + GRACE_MS <= now && (g.home_score == null || unsettled.has(g.id)),
     );

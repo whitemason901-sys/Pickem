@@ -45,10 +45,16 @@ export async function CommishTools({ leagueId }: { leagueId: string }) {
           ) : (
             <p className="text-sm text-neutral-500">No weeks yet.</p>
           )}
-          <ActionForm action={createWeekAction.bind(null, league.id)} submitLabel="Create week" className="grid grid-cols-2 gap-2">
-            <input name="season" type="number" defaultValue={currentSeason()} aria-label="Season" className="input" />
-            <input name="week_number" type="number" min={1} max={25} defaultValue={Math.min(nextWeek, 25)} aria-label="Week number" className="input" />
-          </ActionForm>
+          <p className="text-xs text-neutral-500">
+            Each week sets itself up from ESPN about a week ahead, with every game and spread. You just ★ games and publish.
+          </p>
+          <details>
+            <summary className="cursor-pointer text-sm text-neutral-400">Add a week by hand</summary>
+            <ActionForm action={createWeekAction.bind(null, league.id)} submitLabel="Create week" className="mt-2 grid grid-cols-2 gap-2">
+              <input name="season" type="number" defaultValue={currentSeason()} aria-label="Season" className="input" />
+              <input name="week_number" type="number" min={1} max={25} defaultValue={Math.min(nextWeek, 25)} aria-label="Week number" className="input" />
+            </ActionForm>
+          </details>
         </section>
 
         <section className="card flex flex-col gap-3">

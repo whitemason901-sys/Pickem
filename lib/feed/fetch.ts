@@ -1,5 +1,5 @@
 import "server-only";
-import { feedWeekParams, parseBoxScore, parseScoreboard, type BoxScore, type FeedGame } from "./espn";
+import { feedWeekParams, parseBoxScore, parseCalendar, parseScoreboard, type BoxScore, type FeedGame, type FeedWeek } from "./espn";
 
 const BASE = "https://site.api.espn.com/apis/site/v2/sports/football/nfl";
 
@@ -14,6 +14,11 @@ export async function fetchSlate(season: number, weekNumber: number): Promise<Fe
   const p = feedWeekParams(season, weekNumber);
   const json = await getJson(`${BASE}/scoreboard?dates=${p.dates}&seasontype=${p.seasontype}&week=${p.week}`, 120);
   return parseScoreboard(json);
+}
+
+/** This NFL season's calendar of weeks. Cached 6 hours. */
+export async function fetchCalendar(): Promise<FeedWeek[]> {
+  return parseCalendar(await getJson(`${BASE}/scoreboard`, 21600));
 }
 
 /** Box score for one finished game. Cached 10 minutes. */

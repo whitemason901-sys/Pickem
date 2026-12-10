@@ -37,6 +37,34 @@ export function feedWeekParams(season: number, weekNumber: number) {
     : { dates: season, seasontype: 3, week: weekNumber - 18 };
 }
 
+export type FeedWeek = { season: number; weekNumber: number; label: string; start: string; end: string };
+
+/**
+ * The season calendar from any scoreboard response: regular season weeks 1-18 and the playoff
+ * rounds as 19+ (matching feedWeekParams). Preseason and off-season are left out.
+ */
+export function parseCalendar(json: Json): FeedWeek[] {
+  const season = Number(json?.season?.year);
+  if (!Number.isInteger(season)) return [];
+  const out: FeedWeek[] = [];
+  for (const part of json?.leagues?.[0]?.calendar ?? []) {
+    const type = Number(part?.value);
+    if (type !== 2 && type !== 3) continue;
+    for (const e of part?.entries ?? []) {
+      const n = Number(e?.value);
+      if (!Number.isInteger(n) || n < 1 || !e?.startDate || !e?.endDate) continue;
+      out.push({ season, weekNumber: type === 2 ? n : n + 18, label: String(e.label ?? ""), start: e.startDate, end: e.endDate });
+    }
+  }
+  return out.sort((a, b) => a.weekNumber - b.weekNumber);
+}
+
+/** Weeks to have ready: the one being played now and any starting within `aheadDays`. */
+export function weeksToPrepare(calendar: FeedWeek[], now: Date, aheadDays = 8): FeedWeek[] {
+  const t = now.getTime();
+  return calendar.filter((w) => new Date(w.end).getTime() > t && new Date(w.start).getTime() <= t + aheadDays * 86_400_000);
+}
+
 const num = (v: unknown): number | null => {
   const n = typeof v === "string" ? Number(v.replace(/[^\d.-]/g, "")) : typeof v === "number" ? v : NaN;
   return Number.isFinite(n) ? n : null;

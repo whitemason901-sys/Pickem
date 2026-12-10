@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LeagueTabs } from "@/components/league/LeagueTabs";
+import { prepareUpcomingWeeks } from "@/lib/feed/auto-weeks";
 import { loadLeague } from "@/lib/league";
 import { commishTasks } from "@/lib/tasks";
 
@@ -12,6 +13,8 @@ export default async function LeagueTabsLayout({
 }) {
   const { leagueId } = await params;
   const { supabase, league, isCommissioner } = await loadLeague(leagueId);
+  // Commissioners can write weeks, so their visit sets up the coming weeks from ESPN.
+  if (isCommissioner) await prepareUpcomingWeeks(supabase, leagueId);
   const tasks = isCommissioner ? await commishTasks(supabase, leagueId) : [];
 
   return (

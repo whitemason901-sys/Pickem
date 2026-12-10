@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { feedWeekParams, normalizeName, parseBoxScore, parseScoreboard, propActual } from "./espn";
+import { feedWeekParams, normalizeName, parseBoxScore, parseCalendar, parseScoreboard, propActual, weeksToPrepare } from "./espn";
 
 const team = (abbreviation: string) => ({ abbreviation });
 const event = (id: string, home: string, away: string, odds: object | null, status = { completed: false }, scores = ["0", "0"]) => ({
@@ -91,5 +91,43 @@ describe("box score props", () => {
   it("played but no row in that category = 0; not in box score = unknown", () => {
     expect(propActual(box, "Kenneth Walker III", "receiving_yds")).toBe(0);
     expect(propActual(box, "Travis Kelce", "receiving_yds")).toBeNull();
+  });
+});
+
+describe("season calendar", () => {
+  const json = {
+    season: { year: 2026, type: 2 },
+    leagues: [
+      {
+        calendar: [
+          { label: "Preseason", value: "1", entries: [{ label: "Preseason Week 1", value: "2", startDate: "2026-08-13T07:00Z", endDate: "2026-08-20T06:59Z" }] },
+          {
+            label: "Regular Season",
+            value: "2",
+            entries: [
+              { label: "Week 14", value: "14", startDate: "2026-12-09T08:00Z", endDate: "2026-12-16T07:59Z" },
+              { label: "Week 15", value: "15", startDate: "2026-12-16T08:00Z", endDate: "2026-12-23T07:59Z" },
+              { label: "Week 16", value: "16", startDate: "2026-12-23T08:00Z", endDate: "2026-12-30T07:59Z" },
+            ],
+          },
+          { label: "Postseason", value: "3", entries: [{ label: "Wild Card", value: "1", startDate: "2027-01-13T08:00Z", endDate: "2027-01-20T07:59Z" }] },
+          { label: "Off Season", value: "4", entries: [] },
+        ],
+      },
+    ],
+  };
+
+  it("keeps regular season and playoffs, numbering playoffs 19+", () => {
+    expect(parseCalendar(json).map((w) => w.weekNumber)).toEqual([14, 15, 16, 19]);
+  });
+
+  it("prepares this week and next, not further out", () => {
+    const cal = parseCalendar(json);
+    expect(weeksToPrepare(cal, new Date("2026-12-10T12:00Z")).map((w) => w.weekNumber)).toEqual([14, 15]);
+    expect(weeksToPrepare(cal, new Date("2026-12-16T09:00Z")).map((w) => w.weekNumber)).toEqual([15, 16]);
+  });
+
+  it("returns nothing for a bad response", () => {
+    expect(parseCalendar({})).toEqual([]);
   });
 });
