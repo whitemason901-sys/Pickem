@@ -353,6 +353,9 @@ isOneToOne: false
 "cron_games_to_grade":
 { Args: { "p_secret": string }; Returns: Json
                            },
+"delete_league":
+{ Args: { "p_confirm_name": string,"p_league": string }; Returns: undefined
+                           },
 "finalize_week":
 { Args: { "p_week": string }; Returns: undefined
                            },

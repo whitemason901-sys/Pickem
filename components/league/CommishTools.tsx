@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { ActionForm } from "@/components/ActionForm";
 import { CopyButton } from "@/components/CopyButton";
 import {
+  deleteLeagueAction,
   removeMemberAction,
   rotateInviteAction,
   setRoleAction,
@@ -108,6 +109,25 @@ export async function CommishTools({ leagueId }: { leagueId: string }) {
             ))}
           </ul>
         </section>
+
+        <details className="card border-red-500/30">
+          <summary className="cursor-pointer font-semibold text-red-400">Delete league</summary>
+          <p className="mt-2 text-sm text-neutral-400">
+            This permanently deletes {league.name} for everyone: every week, pick and result. It can&apos;t be undone. Members keep
+            their accounts.
+          </p>
+          <ActionForm
+            action={deleteLeagueAction.bind(null, league.id)}
+            submitLabel="Delete league forever"
+            submitClassName="min-h-12 rounded-xl border border-red-500/60 px-4 font-semibold text-red-400 active:bg-red-500/10 disabled:opacity-40"
+            className="mt-3 flex flex-col gap-2"
+          >
+            <label className="text-sm" htmlFor="confirm_name">
+              Type <span className="font-semibold text-neutral-100">{league.name}</span> to confirm
+            </label>
+            <input id="confirm_name" name="confirm_name" autoComplete="off" required className="input" />
+          </ActionForm>
+        </details>
     </div>
   );
 }

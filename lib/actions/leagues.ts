@@ -54,6 +54,18 @@ export async function setRoleAction(leagueId: string, userId: string, role: "com
   revalidatePath(`/l/${leagueId}`, "layout");
 }
 
+/** Deletes the league and everything in it. The database checks the role and the typed name. */
+export async function deleteLeagueAction(leagueId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  const { supabase } = await requireUser();
+  const { error } = await supabase.rpc("delete_league", {
+    p_league: leagueId,
+    p_confirm_name: String(form.get("confirm_name") ?? "").trim(),
+  });
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
 export async function removeMemberAction(leagueId: string, userId: string) {
   const { supabase, user } = await requireUser();
   const { error } = await supabase
