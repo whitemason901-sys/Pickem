@@ -225,17 +225,63 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"display_name": string,"id": string
+                    "created_at": string,"display_name": string,"id": string,"notify_mentions": boolean,"notify_reminders": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"display_name": string,"id": string
+                    "created_at"?: string,"display_name": string,"id": string,"notify_mentions"?: boolean,"notify_reminders"?: boolean
                   }
                   Update: {
-                    "created_at"?: string,"display_name"?: string,"id"?: string
+                    "created_at"?: string,"display_name"?: string,"id"?: string,"notify_mentions"?: boolean,"notify_reminders"?: boolean
                   }
                   Relationships: [
                     
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": string,"p256dh": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"p256dh": string,"user_id": string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"p256dh"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"reminder_log": {
+                  Row: {
+                    "kind": string,"sent_at": string,"slot": string,"user_id": string,"week_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "kind": string,"sent_at"?: string,"slot": string,"user_id": string,"week_id": string
+                  }
+                  Update: {
+                    "kind"?: string,"sent_at"?: string,"slot"?: string,"user_id"?: string,"week_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reminder_log_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reminder_log_week_id_fkey"
+      columns: ["week_id"]
+isOneToOne: false
+      referencedRelation: "weeks"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"tiebreaker_guesses": {
                   Row: {
@@ -350,6 +396,12 @@ isOneToOne: false
 "cron_apply_grades":
 { Args: { "p_away": number,"p_game": string,"p_grades"?: Json,"p_home": number,"p_secret": string }; Returns: number
                            },
+"cron_drop_push_subscription":
+{ Args: { "p_endpoint": string,"p_secret": string }; Returns: undefined
+                           },
+"cron_due_reminders":
+{ Args: { "p_secret": string }; Returns: Json
+                           },
 "cron_games_to_grade":
 { Args: { "p_secret": string }; Returns: Json
                            },
@@ -419,6 +471,9 @@ isOneToOne: false
 "save_picks":
 { Args: { "p_line_ids": (string)[],"p_lock"?: string,"p_tiebreaker"?: number,"p_week": string }; Returns: undefined
                            },
+"save_push_subscription":
+{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string }; Returns: undefined
+                           },
 "shares_league":
 { Args: { "p_user": string }; Returns: boolean
                            },
@@ -427,6 +482,9 @@ isOneToOne: false
                            },
 "week_league":
 { Args: { "p_week": string }; Returns: string
+                           },
+"who_hasnt_picked":
+{ Args: { "p_week": string }; Returns: Json
                            }
           }
           Enums: {

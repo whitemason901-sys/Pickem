@@ -1,0 +1,35 @@
+# Pick reminders. Vercel's free plan only runs cron jobs once a day, so GitHub Actions calls
+# the reminder endpoint every 15 minutes instead. The endpoint itself decides whether anyone
+# is due, so extra or late runs are harmless (nothing ever sends twice).
+#
+# Setup: repo Settings → Secrets and variables → Actions → New repository secret
+#   CRON_SECRET  (the same value as CRON_SECRET in Vercel)
+# Optional repository variable APP_URL if the site moves off the default below.
+name: Pick reminders
+
+on:
+  schedule:
+    # Off the top of the hour: GitHub delays scheduled jobs most at :00.
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call the reminder endpoint
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL || 'https://pickem-theta.vercel.app' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "::error::Add the CRON_SECRET repository secret"; exit 1; fi
+          curl --fail-with-body --silent --show-error --max-time 60 --retry 2 --retry-all-errors \
+            -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/reminders"
+          echo

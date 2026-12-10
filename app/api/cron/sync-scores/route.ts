@@ -1,7 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import type { Database } from "@/lib/database.types";
+import { cronAuthorized, cronClient } from "@/lib/cron-auth";
 import type { BoxScore, FeedGame } from "@/lib/feed/espn";
 import { fetchBoxScore, fetchSlate, matchFeed } from "@/lib/feed/fetch";
 import { feedGrades, type FeedLine } from "@/lib/feed/grades";
@@ -21,12 +19,6 @@ type CronGame = {
   lines: FeedLine[];
 };
 
-function authorized(req: NextRequest, secret: string | undefined): secret is string {
-  if (!secret || secret.length < 32) return false;
-  const got = Buffer.from(req.headers.get("authorization") ?? "");
-  const want = Buffer.from(`Bearer ${secret}`);
-  return got.length === want.length && timingSafeEqual(got, want);
-}
 
 /**
  * Daily job (vercel.json): pulls final scores and box scores from ESPN and grades every
@@ -35,11 +27,9 @@ function authorized(req: NextRequest, secret: string | undefined): secret is str
  */
 export async function GET(req: NextRequest) {
   const secret = process.env.CRON_SECRET;
-  if (!authorized(req, secret)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!cronAuthorized(req, secret)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
-  const supabase = createClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const supabase = cronClient();
   const { data, error } = await supabase.rpc("cron_games_to_grade", { p_secret: secret });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const games = (data ?? []) as unknown as CronGame[];

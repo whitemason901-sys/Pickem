@@ -1,4 +1,5 @@
 import { weekLabel } from "@/lib/format";
+import { StillToPick, type WhoHasntPicked } from "@/components/league/StillToPick";
 import { WeekChips } from "@/components/league/WeekChips";
 import { WeekPicks } from "@/components/league/WeekPicks";
 import { loadLeague } from "@/lib/league";
@@ -12,7 +13,7 @@ export default async function PicksTab({
 }) {
   const { leagueId } = await params;
   const { week: weekParam } = await searchParams;
-  const { supabase } = await loadLeague(leagueId);
+  const { supabase, user } = await loadLeague(leagueId);
   const { data: weeks } = await supabase
     .from("weeks")
     .select("id, season, week_number, status")
@@ -26,6 +27,7 @@ export default async function PicksTab({
   }
   // Default to the week that's open for picks, else the latest.
   const week = weeks.find((w) => w.id === weekParam) ?? weeks.find((w) => w.status === "published") ?? weeks[0];
+  const { data: waiting } = week.status === "published" ? await supabase.rpc("who_hasnt_picked", { p_week: week.id }) : { data: null };
 
   return (
     <>
@@ -37,6 +39,7 @@ export default async function PicksTab({
           active: w.id === week.id,
         }))}
       />
+      <StillToPick data={waiting as WhoHasntPicked} meId={user.id} />
       <WeekPicks leagueId={leagueId} weekId={week.id} />
     </>
   );
