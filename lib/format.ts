@@ -34,6 +34,12 @@ export function formatSide(line: LineLike, game: GameLike): string {
   return `${line.side === "over" ? "Over" : "Under"} ${Number(line.number)}`;
 }
 
+/** Spread as people say it, from the favorite's side: "MIN -4.5", or "PK". */
+export function favoriteSpread(home: string, away: string, homeSpread: number): string {
+  if (homeSpread === 0) return "PK";
+  return homeSpread < 0 ? `${home} ${signed(homeSpread)}` : `${away} ${signed(-homeSpread)}`;
+}
+
 export function marketTitle(line: LineLike): string {
   if (line.type === "spread") return "Spread";
   if (line.type === "total") return "Total";

@@ -17,7 +17,9 @@ import {
   updateKickoffAction,
   voidMarketAction,
 } from "@/lib/actions/admin";
-import { formatLine, formatSide, marketTitle, sortLines } from "@/lib/format";
+import { addFeedTotalAction, importGamesAction } from "@/lib/actions/feed";
+import { matchFeed, trySlate } from "@/lib/feed/fetch";
+import { favoriteSpread, formatLine, formatSide, marketTitle, sortLines } from "@/lib/format";
 import { loadLeague } from "@/lib/league";
 import { NFL_TEAMS } from "@/lib/nfl";
 import type { Database } from "@/lib/database.types";
@@ -33,9 +35,10 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
 
   const { data: week } = await supabase.from("weeks").select("*").eq("id", weekId).eq("league_id", leagueId).maybeSingle();
   if (!week) notFound();
-  const [{ data: games }, { data: lines }] = await Promise.all([
+  const [{ data: games }, { data: lines }, feed] = await Promise.all([
     supabase.from("games").select("*").eq("week_id", weekId).order("kickoff_at"),
     supabase.from("lines").select("*").eq("week_id", weekId).order("created_at"),
+    trySlate(week.season, week.week_number),
   ]);
 
   const isDraft = week.status === "draft";
@@ -46,6 +49,9 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
   ).size;
   // Featured games first, then the lock-only ones; each by kickoff.
   const orderedGames = [...(games ?? [])].sort((a, b) => Number(b.featured) - Number(a.featured));
+  const importable = feed.games.filter(
+    (f) => new Date(f.kickoffAt).getTime() > now && !(games ?? []).some((g) => matchFeed(g, [f])),
+  );
 
   return (
     <>
@@ -98,11 +104,49 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
           )}
         </section>
 
+        <section className="card flex flex-col gap-3">
+          <h2 className="font-semibold">Import from ESPN</h2>
+          {feed.error ? (
+            <p className="text-sm text-amber-700">ESPN feed unavailable right now ({feed.error}). Add games by hand at the bottom.</p>
+          ) : importable.length === 0 ? (
+            <p className="text-sm text-neutral-500">
+              {feed.games.length ? "Every upcoming game is already in this week." : `ESPN has no games for ${week.season} week ${week.week_number}.`}
+            </p>
+          ) : (
+            <ActionForm action={importGamesAction.bind(null, leagueId, weekId)} submitLabel={`Import games with spreads`}>
+              <p className="text-xs text-neutral-500">
+                Games come in lock-only with the current spread{feed.games[0]?.oddsProvider ? ` (${feed.games[0].oddsProvider})` : ""}. Then ★ feature the ones to pick.
+              </p>
+              <ul className="flex flex-col divide-y divide-neutral-200 dark:divide-neutral-800">
+                {importable.map((f) => (
+                  <li key={f.eventId}>
+                    <label className="flex items-center gap-3 py-2 text-sm">
+                      <input type="checkbox" name="event" value={f.eventId} defaultChecked className="size-5" />
+                      <span className="flex-1">
+                        <span className="font-semibold">{f.away} @ {f.home}</span>{" "}
+                        <span className="text-neutral-500">
+                          {f.homeSpread != null ? favoriteSpread(f.home, f.away, f.homeSpread) : "no spread yet"}
+                          {f.total != null && ` · O/U ${f.total}`}
+                        </span>
+                      </span>
+                      <LocalTime iso={f.kickoffAt} className="text-right text-xs text-neutral-500" />
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </ActionForm>
+          )}
+        </section>
+
         {orderedGames.map((g) => {
           const gameLines = sortLines((lines ?? []).filter((l) => l.game_id === g.id));
           const open = groupByMarket(gameLines.filter((l) => l.status !== "void"));
           const voided = gameLines.filter((l) => l.status === "void");
           const started = new Date(g.kickoff_at).getTime() <= now;
+          const f = feed.games.length ? matchFeed(g, feed.games) : undefined;
+          const openSpread = gameLines.find((l) => l.type === "spread" && l.side === "home" && l.status === "open");
+          const hasTotal = gameLines.some((l) => l.type === "total" && l.status !== "void");
+          const spreadMoved = f?.homeSpread != null && openSpread && Number(openSpread.number) !== f.homeSpread;
           return (
             <section key={g.id} className="card flex flex-col gap-3">
               <div className="flex items-baseline justify-between gap-2">
@@ -114,6 +158,21 @@ export default async function AdminWeekPage({ params }: { params: Promise<{ leag
                 <LocalTime iso={g.kickoff_at} className="text-right text-xs text-neutral-500" />
               </div>
               {started && <p className="text-xs font-semibold text-amber-700">Kicked off: lines are locked for picking.</p>}
+              {f && !started && (f.homeSpread != null || f.total != null) && (
+                <p className={`text-xs ${spreadMoved ? "font-semibold text-amber-700" : "text-neutral-500"}`}>
+                  ESPN now: {f.homeSpread != null ? favoriteSpread(g.home_team, g.away_team, f.homeSpread) : "no spread"}
+                  {f.total != null && ` · O/U ${f.total}`}
+                  {spreadMoved && " (moved: use Change below if you want the new number)"}
+                </p>
+              )}
+              {f?.total != null && g.featured && !started && !hasTotal && (
+                <ActionForm
+                  action={addFeedTotalAction.bind(null, leagueId, g.id, f.total)}
+                  submitLabel={`Post total ${f.total} from ESPN`}
+                  submitClassName={small}
+                  className="flex"
+                />
+              )}
               {!started && (
                 <ActionForm
                   action={setFeaturedAction.bind(null, leagueId, g.id, !g.featured)}

@@ -11,7 +11,7 @@ export function ActionForm({
   submitClassName = "btn-primary",
 }: {
   action: (state: ActionState, form: FormData) => Promise<ActionState>;
-  children: React.ReactNode;
+  children?: React.ReactNode;
   submitLabel: string;
   className?: string;
   submitClassName?: string;

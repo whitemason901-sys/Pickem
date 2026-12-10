@@ -4,6 +4,7 @@ import { AppHeader } from "@/components/AppHeader";
 import { LocalTime } from "@/components/LocalTime";
 import { ResultBadge } from "@/components/ResultBadge";
 import { voidMarketAction } from "@/lib/actions/admin";
+import { syncScoresAction } from "@/lib/actions/feed";
 import { finalizeWeekAction, gradeGameAction, gradePropAction, overrideMarketAction } from "@/lib/actions/grading";
 import { formatSide, marketTitle, sortLines } from "@/lib/format";
 import { loadLeague } from "@/lib/league";
@@ -46,6 +47,11 @@ export default async function GradePage({ params }: { params: Promise<{ leagueId
               <p className="text-sm">
                 {remainingMarkets === 0 ? "Every line has a result." : `${remainingMarkets} line${remainingMarkets === 1 ? "" : "s"} still need a result.`} Enter each final score and the spreads and totals grade themselves. Props need the player&apos;s actual number.
               </p>
+              <ActionForm action={syncScoresAction.bind(null, leagueId, weekId)} submitLabel="Pull scores from ESPN">
+                <p className="text-xs text-neutral-500">
+                  Grabs final scores and player stats for every finished game and grades spreads, totals and props. Anything it can&apos;t match is left for you below.
+                </p>
+              </ActionForm>
               <ActionForm action={finalizeWeekAction.bind(null, leagueId, weekId)} submitLabel="Finalize week">
                 <p className="text-xs text-neutral-500">Makes the weekly winner official. Needs every picked or locked line graded or voided, and the tiebreaker score entered.</p>
               </ActionForm>

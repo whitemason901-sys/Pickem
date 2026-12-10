@@ -3,9 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/actions/leagues";
-import { gradeLine, type Result } from "@/lib/scoring";
-
-type Grade = { line_id: string; status: "graded" | "needs_review" | "open"; result: Result | null; actual_value?: number | null; source: "manual" | "override" };
+import { gradePropAt, gradeWithScore, type Grade } from "@/lib/grading-core";
 
 function refresh(leagueId: string) {
   revalidatePath(`/l/${leagueId}`, "layout");
@@ -23,24 +21,10 @@ export async function gradeGameAction(leagueId: string, gameId: string, _: Actio
   const home = parseScore(form.get("home_score"));
   const away = parseScore(form.get("away_score"));
   if (home === null || away === null) return { error: "Enter both scores as whole numbers." };
-
-  const { data: lines, error: le } = await supabase
-    .from("lines")
-    .select("id, type, side, number, status, grade_source")
-    .eq("game_id", gameId)
-    .in("type", ["spread", "total"])
-    .neq("status", "void");
-  if (le) return { error: le.message };
-
-  const grades: Grade[] = (lines ?? [])
-    .filter((l) => l.grade_source !== "override")
-    .map((l) => ({ line_id: l.id, status: "graded", result: gradeLine(l, { homeScore: home, awayScore: away }), source: "manual" }));
-
-  const { error } = await supabase.rpc("apply_grades", { p_game: gameId, p_home: home, p_away: away, p_grades: grades });
-  if (error) return { error: error.message };
+  const r = await gradeWithScore(supabase, gameId, home, away, "manual");
+  if (r.error) return { error: r.error };
   refresh(leagueId);
-  const skipped = (lines ?? []).length - grades.length;
-  return { ok: `Final ${away}–${home}. Graded ${grades.length} line${grades.length === 1 ? "" : "s"}${skipped ? ` (${skipped} overridden left as is)` : ""}.` };
+  return { ok: `Final ${away}–${home}. Graded ${r.graded} line${r.graded === 1 ? "" : "s"}${r.skipped ? ` (${r.skipped} overridden left as is)` : ""}.` };
 }
 
 /** Player's actual stat in -> both sides of the prop graded. */
@@ -49,23 +33,8 @@ export async function gradePropAction(leagueId: string, gameId: string, marketKe
   const raw = String(form.get("actual") ?? "").trim();
   const actual = Number(raw);
   if (raw === "" || !Number.isFinite(actual) || actual < -50 || actual > 1000) return { error: "Enter the player's actual number (e.g. 287)." };
-
-  const { data: lines, error: le } = await supabase
-    .from("lines")
-    .select("id, type, side, number")
-    .eq("game_id", gameId)
-    .eq("market_key", marketKey)
-    .neq("status", "void");
-  if (le) return { error: le.message };
-  const grades: Grade[] = (lines ?? []).map((l) => ({
-    line_id: l.id,
-    status: "graded",
-    result: gradeLine(l, { actualValue: actual }),
-    actual_value: actual,
-    source: "manual",
-  }));
-  const { error } = await supabase.rpc("apply_grades", { p_game: gameId, p_grades: grades });
-  if (error) return { error: error.message };
+  const r = await gradePropAt(supabase, gameId, marketKey, actual, "manual");
+  if (r.error) return { error: r.error };
   refresh(leagueId);
   return { ok: `Graded at ${actual}.` };
 }
