@@ -7,22 +7,16 @@ import { X } from "lucide-react";
 import { Logo } from "./Logo";
 import { nav, site } from "@/content/site";
 
-/**
- * Transparent over a page's hero image, settling onto a soft ivory bar once
- * the visitor scrolls. Pages without a [data-hero] element get the solid bar.
- */
+/** Transparent at the top of the page, settling onto a soft ivory bar once the visitor scrolls. */
 export function SiteHeader() {
   const pathname = usePathname();
-  const [overHero, setOverHero] = useState(true);
-  const [hasHero, setHasHero] = useState(true);
+  const [atTop, setAtTop] = useState(true);
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    const hero = document.querySelector("[data-hero]");
-    setHasHero(!!hero);
-    const onScroll = () => setOverHero(window.scrollY < 48);
+    const onScroll = () => setAtTop(window.scrollY < 48);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -48,7 +42,7 @@ export function SiteHeader() {
     };
   }, [open]);
 
-  const transparent = hasHero && overHero && !open;
+  const transparent = atTop && !open;
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
@@ -60,11 +54,8 @@ export function SiteHeader() {
             : "bg-ivory/90 py-2.5 shadow-[0_1px_0_rgba(56,91,112,0.08),0_12px_40px_-24px_rgba(34,56,74,0.25)] backdrop-blur-md md:py-3"
         }`}
       >
-        {transparent && (
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-navy/35 to-transparent" />
-        )}
         <div className="relative mx-auto flex max-w-[1320px] items-center justify-between px-6 sm:px-10 lg:px-14">
-          <Logo size="sm" tone={transparent ? "ivory" : "navy"} />
+          <Logo size="sm" />
 
           <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
             <ul className="flex items-center gap-8">
@@ -73,11 +64,7 @@ export function SiteHeader() {
                   <Link
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    className={`relative py-2 text-[0.8rem] font-medium tracking-[0.08em] transition-colors duration-300 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:transition-transform after:duration-500 after:ease-[var(--ease-soft)] hover:after:scale-x-100 aria-[current=page]:after:scale-x-100 ${
-                      transparent
-                        ? "text-ivory/90 after:bg-ivory hover:text-ivory"
-                        : "text-charcoal after:bg-deep hover:text-deep"
-                    }`}
+                    className={`relative py-2 text-[0.8rem] font-medium tracking-[0.08em] transition-colors duration-300 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:transition-transform after:duration-500 after:ease-[var(--ease-soft)] hover:after:scale-x-100 aria-[current=page]:after:scale-x-100 text-charcoal after:bg-deep hover:text-deep`}
                   >
                     {item.label}
                   </Link>
@@ -86,11 +73,7 @@ export function SiteHeader() {
             </ul>
             <Link
               href="/contact"
-              className={`rounded-full px-6 py-2.5 text-[0.78rem] font-semibold tracking-[0.08em] transition-all duration-500 ${
-                transparent
-                  ? "bg-ivory/95 text-navy hover:bg-white"
-                  : "bg-deep text-ivory hover:bg-navy"
-              }`}
+              className={`rounded-full px-6 py-2.5 text-[0.78rem] font-semibold tracking-[0.08em] transition-all duration-500 bg-deep text-ivory hover:bg-navy`}
             >
               Get in Touch
             </Link>
@@ -102,9 +85,7 @@ export function SiteHeader() {
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className={`flex items-center gap-3 rounded-full py-2 pl-3 text-[0.75rem] font-semibold uppercase tracking-[0.2em] lg:hidden ${
-              transparent ? "text-ivory" : "text-navy"
-            }`}
+            className={`flex items-center gap-3 rounded-full py-2 pl-3 text-[0.75rem] font-semibold uppercase tracking-[0.2em] lg:hidden text-navy`}
           >
             <span>{open ? "Close" : "Menu"}</span>
             <span aria-hidden className="relative block h-3 w-6">

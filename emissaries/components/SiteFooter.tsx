@@ -41,7 +41,6 @@ export function SiteFooter() {
                   <Link href={item.href} className="transition-colors hover:text-ivory">{item.label}</Link>
                 </li>
               ))}
-              <li><Link href="/properties" className="transition-colors hover:text-ivory">Properties</Link></li>
             </ul>
           </nav>
 

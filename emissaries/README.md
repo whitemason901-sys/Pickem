@@ -13,13 +13,11 @@ npm run build && npm start
 | To change… | Edit |
 | --- | --- |
 | Phone, email, address, hours, socials, license | `content/site.ts` |
-| Agents (add/remove, bios, portraits) | `content/agents.ts` + `public/images/agents/` |
-| Listings | `content/properties.ts` |
-| Photography | `public/images/` + `content/images.ts` |
+| Agents | `content/agents.ts` |
 | Form fields and validation | `lib/inquiry.ts` (shared by browser and server) |
 | Colours, type, motion | `app/globals.css` (`@theme` tokens) |
 
-Agent profile pages (`/agents/[slug]`), listing pages (`/properties/[slug]`) and the sitemap are generated from the content files.
+The site is currently type and colour only, with no photography.
 
 ## Forms
 
@@ -30,9 +28,7 @@ Every form posts to `/api/inquiry`, which validates on the server and forwards t
 ## Before launch
 
 - [ ] Replace every placeholder in `content/site.ts`. The current values use the reserved fictional 555-01xx phone range and the `.example` domain.
-- [ ] Replace the six **fictional agents** and their stock portraits in `content/agents.ts`.
-- [ ] Replace the **sample listings** in `content/properties.ts`, or delete them. Samples carry a visible “Sample listing” tag, are `noindex`, and are left out of the sitemap.
+- [ ] Replace the six **fictional agents** in `content/agents.ts`.
 - [ ] Set `INQUIRY_WEBHOOK_URL` and `NEXT_PUBLIC_SITE_URL` in your host.
-- [ ] Replace stock photography with brokerage-owned photography where possible. Current images are from Unsplash (Unsplash License, free for commercial use).
-- [ ] Check copy for any claims (years of experience, languages, specialties) and make them true.
+- [ ] Check copy for any claims and make them true.
 - [ ] Add state-required brokerage disclosures to the footer (`components/SiteFooter.tsx`).

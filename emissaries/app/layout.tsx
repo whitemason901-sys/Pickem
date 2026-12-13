@@ -24,9 +24,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     title: site.name,
     description: site.description,
-    images: [{ url: "/images/hero-pool-house.jpg", width: 2400, height: 1600 }],
   },
-  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#f8f7f3" };

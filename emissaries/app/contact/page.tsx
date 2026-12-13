@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { images } from "@/content/images";
 import { site } from "@/content/site";
 import { PageHero } from "@/components/PageHero";
 import { Container } from "@/components/Section";
@@ -28,10 +27,8 @@ export default function ContactPage() {
   return (
     <>
       <PageHero
-        image={images.interiorKitchen}
-        alt="A bright white kitchen with an island and soft pendant lights"
         eyebrow="Contact"
-        title={<>Let’s talk about <em>where you’re headed.</em></>}
+        title={<>Let’s talk about <em className="text-deep">where you’re headed.</em></>}
         intro="Whether you’re ready to move or simply wondering what’s possible, we’d love to hear from you. Come as you are."
       />
 
@@ -84,7 +81,7 @@ export default function ContactPage() {
           </div>
 
           <Reveal delay={120} className="lg:col-span-7 lg:col-start-6">
-            <div className="rounded-[2rem] bg-shell p-6 shadow-[0_30px_80px_-40px_rgba(34,56,74,0.35)] ring-1 ring-deep/5 sm:p-10">
+            <div className="rounded-[2rem] bg-shell p-6 ring-1 ring-deep/10 sm:p-10">
               <p className="font-script text-4xl text-deep">say hello</p>
               <h2 className="display mt-2 text-[2.2rem]">Send us a note</h2>
               <p className="mt-3 text-slate">We reply within one business day.</p>
