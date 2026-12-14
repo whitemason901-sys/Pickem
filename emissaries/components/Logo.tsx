@@ -28,7 +28,7 @@ export function Logo({ size = "md", tone = "depth", href = "/", className = "" }
         aria-label={href === null ? "emissaries" : undefined}
         aria-hidden={href === null ? undefined : true}
       >
-        <path fill="currentColor" d={WORDMARK_PATH} />
+        <path fill="currentColor" fillRule="evenodd" d={WORDMARK_PATH} />
       </svg>
       <span className="mt-[0.42em] pl-[0.5em] font-display text-[0.25em] font-semibold uppercase tracking-[0.5em]">
         Real Estate
