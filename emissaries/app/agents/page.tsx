@@ -20,22 +20,22 @@ export default function AgentsPage() {
       />
       <section className="py-20 md:py-28">
         <Container>
-          <ul className="border-y-2 border-navy">
+          <ul className="border-y-2 border-integrity">
             {agents.map((a, i) => (
               <Reveal
                 as="li"
                 key={a.email}
                 delay={(i % 3) * 60}
-                className="grid gap-4 border-t border-deep/15 py-10 first:border-t-0 md:grid-cols-12 md:items-baseline md:gap-8"
+                className="grid gap-4 border-t border-depth/15 py-10 first:border-t-0 md:grid-cols-12 md:items-baseline md:gap-8"
               >
                 <div className="md:col-span-4">
                   <h2 className="display text-[2rem]">{a.name}</h2>
                   <p className="eyebrow mt-2 !text-[0.68rem]">{a.title}</p>
                 </div>
-                <p className="leading-relaxed text-slate md:col-span-5">{a.summary}</p>
+                <p className="leading-relaxed text-integrity/75 md:col-span-5">{a.summary}</p>
                 <div className="space-y-1 md:col-span-3 md:text-right">
-                  <a href={a.phoneHref} className="block text-charcoal hover:text-deep hover:underline">{a.phone}</a>
-                  <a href={`mailto:${a.email}`} className="block text-deep hover:underline">{a.email}</a>
+                  <a href={a.phoneHref} className="block text-integrity hover:text-depth hover:underline">{a.phone}</a>
+                  <a href={`mailto:${a.email}`} className="block text-depth hover:underline">{a.email}</a>
                 </div>
               </Reveal>
             ))}

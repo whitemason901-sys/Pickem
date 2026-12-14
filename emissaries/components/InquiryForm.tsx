@@ -12,8 +12,9 @@ type Status =
   | { state: "unavailable" }
   | { state: "failed" };
 
+// Error red is the one colour outside the brand palette: errors must read as errors.
 const inputBase =
-  "peer w-full rounded-lg border bg-white px-4 pb-2.5 pt-6 text-[1rem] text-charcoal outline-none transition-colors duration-200 placeholder:text-slate/45 focus:border-deep focus:ring-4 focus:ring-sky/50";
+  "peer w-full rounded-lg border bg-clarity px-4 pb-2.5 pt-6 text-[1rem] text-integrity outline-none transition-colors duration-200 placeholder:text-integrity/45 focus:border-depth focus:ring-4 focus:ring-precision/50";
 
 export function InquiryForm({
   kind,
@@ -90,12 +91,12 @@ export function InquiryForm({
 
   if (status.state === "sent") {
     return (
-      <div role="status" className="border-y-2 border-navy px-8 py-12 text-center">
-        <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-deep text-ivory">
+      <div role="status" className="border-y-2 border-integrity px-8 py-12 text-center">
+        <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-depth text-clarity">
           <Check aria-hidden className="size-5" />
         </span>
         <p className="display mt-6 text-[2rem]">Thank you. We’ve received your note.</p>
-        <p className="mx-auto mt-3 max-w-sm text-slate">Someone from our team will be in touch within one business day.</p>
+        <p className="mx-auto mt-3 max-w-sm text-integrity/75">Someone from our team will be in touch within one business day.</p>
       </div>
     );
   }
@@ -106,14 +107,14 @@ export function InquiryForm({
         const id = `${uid}-${f.name}`;
         const err = errors[f.name];
         const describedBy = err ? `${id}-error` : undefined;
-        const border = err ? "border-[#b4533c]" : "border-deep/15 hover:border-deep/35";
+        const border = err ? "border-[#b4533c]" : "border-integrity/15 hover:border-depth/50";
         const label = (
           <label
             htmlFor={id}
-            className="pointer-events-none absolute left-4 top-2 text-[0.72rem] font-medium text-slate"
+            className="pointer-events-none absolute left-4 top-2 text-[0.72rem] font-medium text-integrity/75"
           >
             {f.label}
-            {f.required && <span aria-hidden className="text-deep"> *</span>}
+            {f.required && <span aria-hidden className="text-depth"> *</span>}
           </label>
         );
         return (
@@ -145,7 +146,7 @@ export function InquiryForm({
                     <option value="" disabled>Select…</option>
                     {f.options!.map((o) => <option key={o}>{o}</option>)}
                   </select>
-                  <ChevronDown aria-hidden className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-slate" />
+                  <ChevronDown aria-hidden className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-integrity/75" />
                 </>
               ) : (
                 <input
@@ -178,13 +179,13 @@ export function InquiryForm({
       </div>
 
       <div className="mt-3 flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[0.85rem] text-slate">
-          <span aria-hidden className="text-deep">*</span> Required. We never share your details.
+        <p className="text-[0.85rem] text-integrity/75">
+          <span aria-hidden className="text-depth">*</span> Required. We never share your details.
         </p>
         <button
           type="submit"
           disabled={status.state === "sending"}
-          className="inline-flex items-center justify-center rounded-full bg-deep px-7 py-3 text-[0.95rem] font-medium text-ivory transition-colors duration-300 hover:bg-navy disabled:opacity-60"
+          className="inline-flex items-center justify-center rounded-full bg-depth px-7 py-3 text-[0.95rem] font-medium text-clarity transition-colors duration-300 hover:bg-integrity disabled:opacity-60"
         >
           {status.state === "sending" ? "Sending…" : submitLabel}
         </button>
@@ -192,14 +193,14 @@ export function InquiryForm({
 
       <div id={`${uid}-status`} role="status" aria-live="polite" className="sm:col-span-2">
         {status.state === "unavailable" && (
-          <div className="border-l-4 border-deep bg-sand px-5 py-4 text-[0.9rem] leading-relaxed text-charcoal">
+          <div className="border-l-4 border-depth bg-serenity/40 px-5 py-4 text-[0.9rem] leading-relaxed text-integrity">
             <strong className="font-semibold">Your message was not sent.</strong> Online inquiries aren’t connected yet.
             Please call us at <a className="underline" href={site.phoneHref}>{site.phone}</a> or email{" "}
             <a className="underline" href={`mailto:${site.email}`}>{site.email}</a>. Your details are still in the form.
           </div>
         )}
         {status.state === "failed" && (
-          <div className="border-l-4 border-deep bg-sand px-5 py-4 text-[0.9rem] leading-relaxed text-charcoal">
+          <div className="border-l-4 border-depth bg-serenity/40 px-5 py-4 text-[0.9rem] leading-relaxed text-integrity">
             <strong className="font-semibold">Something went wrong and your message was not sent.</strong> Please try again, or
             reach us at <a className="underline" href={site.phoneHref}>{site.phone}</a>.
           </div>

@@ -3,7 +3,7 @@ import { Container } from "@/components/Section";
 
 export default function NotFound() {
   return (
-    <section className="border-b border-deep/15 bg-powder">
+    <section className="on-serenity border-b border-integrity/10 bg-serenity">
       <Container className="pb-28 pt-44 text-center">
         <p className="eyebrow">404</p>
         <h1 className="display mt-6 text-5xl md:text-7xl">This page <span className="muted">has moved on.</span></h1>

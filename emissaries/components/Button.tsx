@@ -6,11 +6,11 @@ type Variant = "primary" | "secondary" | "link";
 
 const variants: Record<Variant, string> = {
   primary:
-    "rounded-full bg-deep px-6 py-3 text-[0.95rem] font-medium text-ivory transition-colors duration-300 hover:bg-navy",
+    "rounded-full bg-depth px-6 py-3 text-[0.95rem] font-medium text-clarity transition-colors duration-300 hover:bg-integrity",
   secondary:
-    "rounded-full border border-deep px-6 py-3 text-[0.95rem] font-medium text-deep transition-colors duration-300 hover:bg-deep hover:text-ivory",
+    "rounded-full border border-depth px-6 py-3 text-[0.95rem] font-medium text-depth transition-colors duration-300 hover:bg-depth hover:text-clarity",
   // Apple-style text link with a chevron
-  link: "group text-[1.05rem] text-deep hover:underline underline-offset-4",
+  link: "group text-[1.05rem] text-depth hover:underline underline-offset-4",
 };
 
 export function ButtonLink({

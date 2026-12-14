@@ -20,7 +20,7 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section aria-label="Introduction" className="border-b border-deep/15 bg-powder">
+      <section aria-label="Introduction" className="on-serenity border-b border-integrity/10 bg-serenity">
         <Container className="pb-24 pt-40 text-center md:pb-32 md:pt-52">
           <p className="eyebrow animate-rise">Emissaries Real Estate</p>
           <h1
@@ -34,7 +34,7 @@ export default function Home() {
           </p>
           <div className="animate-rise mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4" style={{ ["--rise-delay" as string]: "360ms" }}>
             <ButtonLink href="/buy">Start your search</ButtonLink>
-            <ButtonLink href="/contact" variant="link">Let’s connect</ButtonLink>
+            <ButtonLink href="/contact" variant="link" className="!text-integrity">Let’s connect</ButtonLink>
           </div>
         </Container>
       </section>
@@ -46,8 +46,8 @@ export default function Home() {
             eyebrow="Welcome to Emissaries"
             title={<>More than a transaction. <span className="muted">A place to belong.</span></>}
           />
-          <Reveal delay={100} className="mt-14 grid gap-8 border-y border-navy/80 py-10 md:grid-cols-12">
-            <p className="text-[1.2rem] leading-relaxed text-charcoal md:col-span-8">
+          <Reveal delay={100} className="mt-14 grid gap-8 border-y border-integrity/80 py-10 md:grid-cols-12">
+            <p className="text-[1.2rem] leading-relaxed text-integrity md:col-span-8">
               Finding the right place is about more than square footage or a street address. It’s about discovering where
               life happens, memories are made, and new chapters begin. At Emissaries Real Estate, we believe the experience
               of getting there should feel just as meaningful.
@@ -63,17 +63,17 @@ export default function Home() {
       <section className="pb-24 md:pb-36">
         <Container>
           <SectionHeading eyebrow="How we help" title={<>Wherever you are <span className="muted">in the journey.</span></>} />
-          <ul className="mt-14 grid border-t-2 border-navy md:grid-cols-3">
+          <ul className="mt-14 grid border-t-2 border-integrity md:grid-cols-3">
             {paths.map((p, i) => (
               <Reveal
                 as="li"
                 key={p.title}
                 delay={i * 100}
-                className="flex flex-col border-b border-deep/15 py-10 md:border-b-0 md:border-l md:px-8 md:py-12 md:first:border-l-0 md:first:pl-0"
+                className="flex flex-col border-b border-depth/15 py-10 md:border-b-0 md:border-l md:px-8 md:py-12 md:first:border-l-0 md:first:pl-0"
               >
-                <span className="font-display text-sm font-semibold tabular-nums text-tide">0{i + 1}</span>
+                <span className="font-display text-sm font-semibold tabular-nums text-structure">0{i + 1}</span>
                 <h3 className="display mt-6 text-[2.1rem]">{p.title}</h3>
-                <p className="mb-8 mt-3 leading-relaxed text-slate">{p.blurb}</p>
+                <p className="mb-8 mt-3 leading-relaxed text-integrity/75">{p.blurb}</p>
                 <div className="mt-auto">
                   <ButtonLink href={p.href} variant="link">{p.cta}</ButtonLink>
                 </div>
@@ -83,30 +83,30 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* Philosophy: a flat sky band */}
-      <section className="border-y border-deep/15 bg-sky">
+      {/* Philosophy: a flat Depth band */}
+      <section className="bg-depth text-clarity">
         <Container className="py-24 md:py-32">
           <Reveal className="mx-auto max-w-4xl text-center">
-            <p className="eyebrow !text-navy">Our philosophy</p>
-            <h2 className="display mt-6 text-[2.8rem] sm:text-6xl md:text-[5.25rem]">
-              Rooted in relationships. <span className="text-deep">Guided by trust.</span>
+            <p className="eyebrow !text-clarity">Our philosophy</p>
+            <h2 className="display mt-6 text-[2.8rem] !text-clarity sm:text-6xl md:text-[5.25rem]">
+              Rooted in relationships. <span className="text-serenity">Guided by trust.</span>
             </h2>
-            <p className="mx-auto mt-8 max-w-2xl text-[1.2rem] leading-relaxed text-navy/85">
+            <p className="mx-auto mt-8 max-w-2xl text-[1.2rem] leading-relaxed text-clarity/85">
               We take on fewer clients so we can give each one more. You’ll hear from us often, understand every decision,
               and never feel rushed toward one.
             </p>
           </Reveal>
-          <ol className="mt-20 grid border-t-2 border-navy sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4 lg:gap-x-0">
+          <ol className="mt-20 grid border-t-2 border-clarity sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4 lg:gap-x-0">
             {pillars.map((p, i) => (
               <Reveal
                 as="li"
                 key={p.title}
                 delay={i * 90}
-                className="border-b border-navy/20 py-8 lg:border-b-0 lg:border-l lg:px-6 lg:first:border-l-0 lg:first:pl-0"
+                className="border-b border-clarity/25 py-8 lg:border-b-0 lg:border-l lg:border-clarity/25 lg:px-6 lg:first:border-l-0 lg:first:pl-0"
               >
-                <span className="font-display text-sm font-semibold tabular-nums text-deep">0{i + 1}</span>
-                <h3 className="display mt-4 text-[1.6rem]">{p.title}</h3>
-                <p className="mt-3 leading-relaxed text-navy/80">{p.body}</p>
+                <span className="font-display text-sm font-semibold tabular-nums text-serenity">0{i + 1}</span>
+                <h3 className="display mt-4 text-[1.6rem] !text-clarity">{p.title}</h3>
+                <p className="mt-3 leading-relaxed text-clarity/85">{p.body}</p>
               </Reveal>
             ))}
           </ol>

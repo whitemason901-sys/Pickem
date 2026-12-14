@@ -33,7 +33,7 @@ export default function BuyPage() {
         </Container>
       </section>
       <section id="start" className="scroll-mt-24 pb-24 md:pb-32">
-        <Container className="grid gap-14 border-t-2 border-navy pt-16 lg:grid-cols-12">
+        <Container className="grid gap-14 border-t-2 border-integrity pt-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <SectionHeading
               eyebrow="Start your search"
@@ -41,7 +41,7 @@ export default function BuyPage() {
               intro="Share a few details and an agent will reach out to plan your search. There is no cost to talk with us."
             />
           </div>
-          <Reveal delay={100} className="bg-powder p-6 sm:p-10 lg:col-span-7 lg:col-start-6">
+          <Reveal delay={100} className="bg-serenity p-6 sm:p-10 lg:col-span-7 lg:col-start-6">
             <InquiryForm kind="buyer" submitLabel="Start my search" />
           </Reveal>
         </Container>

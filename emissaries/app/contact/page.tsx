@@ -29,15 +29,15 @@ export default function ContactPage() {
         <Container className="grid gap-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h2 className="display text-[2.2rem]">Reach us directly</h2>
-            <dl className="mt-8 border-t-2 border-navy">
+            <dl className="mt-8 border-t-2 border-integrity">
               {details.map((d, i) => (
-                <Reveal key={d.label} delay={i * 60} className="border-b border-deep/15 py-5">
+                <Reveal key={d.label} delay={i * 60} className="border-b border-depth/15 py-5">
                   <dt className="eyebrow !text-[0.68rem]">{d.label}</dt>
                   <dd className="mt-1.5">
                     {d.href ? (
-                      <a href={d.href} className="text-charcoal underline-offset-4 hover:text-deep hover:underline">{d.value}</a>
+                      <a href={d.href} className="text-integrity underline-offset-4 hover:text-depth hover:underline">{d.value}</a>
                     ) : (
-                      <span className="text-charcoal">{d.value}</span>
+                      <span className="text-integrity">{d.value}</span>
                     )}
                   </dd>
                 </Reveal>
@@ -46,7 +46,7 @@ export default function ContactPage() {
                 <dt className="eyebrow !text-[0.68rem]">Follow</dt>
                 <dd className="mt-1.5 flex gap-5">
                   {site.social.map((s) => (
-                    <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="text-deep hover:underline">
+                    <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="text-depth hover:underline">
                       {s.label}<span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   ))}
@@ -54,9 +54,9 @@ export default function ContactPage() {
               </div>
             </dl>
           </div>
-          <Reveal delay={100} className="bg-powder p-6 sm:p-10 lg:col-span-7 lg:col-start-6">
+          <Reveal delay={100} className="bg-serenity p-6 sm:p-10 lg:col-span-7 lg:col-start-6">
             <h2 className="display text-[2.2rem]">Send us a note</h2>
-            <p className="mt-2 text-slate">We reply within one business day.</p>
+            <p className="mt-2 text-integrity/75">We reply within one business day.</p>
             <div className="mt-8">
               <InquiryForm kind="general" />
             </div>

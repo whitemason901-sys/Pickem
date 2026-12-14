@@ -3,18 +3,18 @@ import { Logo } from "./Logo";
 import { SocialIcon } from "./SocialIcon";
 import { nav, site } from "@/content/site";
 
-/** Light, small and ruled, in the manner of Apple's footer. */
+/** Small and ruled, on the darkest colour in the palette. */
 export function SiteFooter() {
   const year = new Date().getFullYear();
-  const heading = "mb-4 text-[0.75rem] font-semibold text-navy";
-  const link = "text-slate transition-colors hover:text-navy hover:underline underline-offset-4";
+  const heading = "mb-4 text-[0.75rem] font-semibold text-clarity";
+  const link = "text-clarity/75 transition-colors hover:text-serenity hover:underline underline-offset-4";
   return (
-    <footer className="mt-auto border-t border-deep/15 bg-ice text-[0.85rem]">
+    <footer className="mt-auto bg-integrity text-[0.85rem] text-clarity/75">
       <div className="mx-auto max-w-[1180px] px-6 sm:px-10">
         <div className="grid gap-12 py-14 md:grid-cols-12">
           <div className="md:col-span-4">
-            <Logo size="md" />
-            <p className="mt-6 max-w-xs text-slate">A softer, more thoughtful approach to finding home.</p>
+            <Logo size="md" tone="clarity" />
+            <p className="mt-6 max-w-xs text-clarity/75">A softer, more thoughtful approach to finding home.</p>
           </div>
           <nav aria-label="Footer" className="md:col-span-2">
             <p className={heading}>Explore</p>
@@ -26,11 +26,11 @@ export function SiteFooter() {
           </nav>
           <div className="md:col-span-3">
             <p className={heading}>Visit</p>
-            <address className="not-italic text-slate">
+            <address className="not-italic text-clarity/75">
               {site.address.street}<br />
               {site.address.city}, {site.address.region} {site.address.postalCode}
             </address>
-            <ul className="mt-4 space-y-1 text-slate">
+            <ul className="mt-4 space-y-1 text-clarity/75">
               {site.hours.map((h) => <li key={h}>{h}</li>)}
             </ul>
           </div>
@@ -48,7 +48,7 @@ export function SiteFooter() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${s.label} (opens in a new tab)`}
-                    className="flex size-9 items-center justify-center rounded-full border border-deep/20 text-deep transition-colors hover:bg-deep hover:text-ivory"
+                    className="flex size-9 items-center justify-center rounded-full border border-clarity/25 text-clarity/85 transition-colors hover:border-serenity hover:bg-serenity hover:text-integrity"
                   >
                     <SocialIcon name={s.icon} className="size-4" />
                   </a>
@@ -57,7 +57,7 @@ export function SiteFooter() {
             </ul>
           </div>
         </div>
-        <div className="flex flex-col gap-2 border-t border-deep/15 py-6 text-[0.78rem] text-slate md:flex-row md:justify-between">
+        <div className="flex flex-col gap-2 border-t border-clarity/15 py-6 text-[0.78rem] text-clarity/75 md:flex-row md:justify-between">
           <p>© {year} {site.name}. All rights reserved. {site.license}.</p>
           <p>Equal Housing Opportunity</p>
         </div>

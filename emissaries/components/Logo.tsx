@@ -3,7 +3,7 @@ import { WORDMARK_PATH, WORDMARK_VIEWBOX } from "./wordmark";
 
 type LogoProps = {
   size?: "sm" | "md" | "lg";
-  tone?: "deep" | "ivory";
+  tone?: "depth" | "clarity";
   /** Wrap in a link to the home page. Pass null for a plain mark. */
   href?: string | null;
   className?: string;
@@ -17,8 +17,8 @@ const sizes = { sm: "text-[25px]", md: "text-[34px]", lg: "text-[64px] md:text-[
  * "REAL ESTATE". Vector, so it stays sharp at any size, and coloured with
  * currentColor so it follows the site palette.
  */
-export function Logo({ size = "md", tone = "deep", href = "/", className = "" }: LogoProps) {
-  const color = tone === "ivory" ? "text-ivory" : "text-deep";
+export function Logo({ size = "md", tone = "depth", href = "/", className = "" }: LogoProps) {
+  const color = tone === "clarity" ? "text-clarity" : "text-depth";
   const mark = (
     <span className={`inline-flex flex-col items-center leading-none ${color} ${sizes[size]} ${className}`}>
       <svg

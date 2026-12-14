@@ -1,24 +1,21 @@
 @import "tailwindcss";
 
 /*
- * Emissaries design tokens.
- * Blues carry the brand; ivory carries the page. Lines are straight and thin.
- * Mist and Sky are decorative only (they fail contrast as text on light grounds);
- * Tide is the lightest blue allowed for large text.
+ * Emissaries palette: six colours, named as the brand names them.
+ *   Clarity    page ground
+ *   Serenity   light bands and panels (never text on Clarity)
+ *   Precision  decorative only: focus halos, selection, highlights
+ *   Structure  large text only on Clarity (3.6:1): the muted half of headlines
+ *   Depth      buttons, links, small labels (6:1 on Clarity); also the mid-dark band
+ *   Integrity  text, and the footer
  */
 @theme {
-  --color-ice: #eef5f9;
-  --color-powder: #dceaf2;
-  --color-sky: #b9d4e5;
-  --color-mist: #88aec5;
-  --color-tide: #5a8199;
-  --color-deep: #385b70;
-  --color-navy: #22384a;
-  --color-ivory: #f8f7f3;
-  --color-shell: #fdfcfa;
-  --color-sand: #eae5dc;
-  --color-charcoal: #303b42;
-  --color-slate: #56656e;
+  --color-clarity: #f2fefc;
+  --color-serenity: #9cceeb;
+  --color-precision: #6daabe;
+  --color-structure: #508ca6;
+  --color-depth: #396683;
+  --color-integrity: #081f31;
 
   --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-funnel-display), ui-sans-serif, system-ui, sans-serif;
@@ -32,8 +29,8 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background: var(--color-ivory);
-    color: var(--color-charcoal);
+    background: var(--color-clarity);
+    color: var(--color-integrity);
     font-family: var(--font-sans);
     font-size: 17px;
     line-height: 1.55;
@@ -41,11 +38,11 @@
     text-rendering: optimizeLegibility;
   }
   ::selection {
-    background: var(--color-sky);
-    color: var(--color-navy);
+    background: var(--color-precision);
+    color: var(--color-integrity);
   }
   :focus-visible {
-    outline: 2px solid var(--color-deep);
+    outline: 2px solid var(--color-depth);
     outline-offset: 3px;
     border-radius: 4px;
   }
@@ -59,7 +56,7 @@
     font-weight: 600;
     letter-spacing: 0.24em;
     text-transform: uppercase;
-    color: var(--color-deep);
+    color: var(--color-depth);
   }
   /* Large display headline: tight, round, confident */
   .display {
@@ -67,24 +64,31 @@
     font-weight: 600;
     letter-spacing: -0.035em;
     line-height: 1.02;
-    color: var(--color-navy);
+    color: var(--color-integrity);
     text-wrap: balance;
   }
   /* The muted second half of a two-tone headline */
   .display .muted {
-    color: var(--color-tide);
+    color: var(--color-structure);
+  }
+  /* On a Serenity band the muted half steps down to Depth to stay legible */
+  .on-serenity .display .muted {
+    color: var(--color-depth);
+  }
+  .on-serenity .eyebrow {
+    color: var(--color-integrity);
   }
   .lede {
     font-size: 1.2rem;
     line-height: 1.6;
-    color: var(--color-slate);
+    color: color-mix(in srgb, var(--color-integrity) 75%, transparent);
   }
   /* The brand's short straight bar, echoing the logo's roofline */
   .bar {
     display: block;
     width: 2.75rem;
     height: 4px;
-    background: var(--color-deep);
+    background: var(--color-depth);
   }
 }
 

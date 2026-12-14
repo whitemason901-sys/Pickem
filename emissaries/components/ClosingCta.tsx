@@ -22,7 +22,7 @@ export function ClosingCta({
   return (
     <section className="py-24 md:py-32">
       <Container>
-        <Reveal className="border-y-2 border-navy py-20 text-center md:py-28">
+        <Reveal className="border-y-2 border-integrity py-20 text-center md:py-28">
           <h2 className="display mx-auto max-w-3xl text-[2.6rem] sm:text-5xl md:text-[4rem]">{title}</h2>
           <p className="lede mx-auto mt-6 max-w-xl">{body}</p>
           <div className="mt-10">

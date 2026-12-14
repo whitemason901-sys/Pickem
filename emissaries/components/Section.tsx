@@ -38,5 +38,5 @@ export function Container({ className = "", children }: { className?: string; ch
 
 /** A full-width hairline. */
 export function Rule({ className = "" }: { className?: string }) {
-  return <hr className={`border-0 border-t border-deep/15 ${className}`} />;
+  return <hr className={`border-0 border-t border-depth/15 ${className}`} />;
 }

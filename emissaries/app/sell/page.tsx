@@ -33,7 +33,7 @@ export default function SellPage() {
         </Container>
       </section>
       <section id="valuation" className="scroll-mt-24 pb-24 md:pb-32">
-        <Container className="grid gap-14 border-t-2 border-navy pt-16 lg:grid-cols-12">
+        <Container className="grid gap-14 border-t-2 border-integrity pt-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <SectionHeading
               eyebrow="Home valuation"
@@ -41,7 +41,7 @@ export default function SellPage() {
               intro="Request a complimentary, no-obligation valuation. An agent will review recent sales and reach out to arrange a visit."
             />
           </div>
-          <Reveal delay={100} className="bg-powder p-6 sm:p-10 lg:col-span-7 lg:col-start-6">
+          <Reveal delay={100} className="bg-serenity p-6 sm:p-10 lg:col-span-7 lg:col-start-6">
             <InquiryForm kind="seller" submitLabel="Request my valuation" />
           </Reveal>
         </Container>
