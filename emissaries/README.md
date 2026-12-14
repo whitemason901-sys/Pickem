@@ -19,7 +19,9 @@ npm run build && npm start
 
 The site is currently type and colour only, with no photography.
 
-**Type:** Damion (logo script only), Funnel Display (headlines, labels) and Funnel Sans (body), all from Google Fonts via `next/font`. The logo is text plus one CSS bar, in `components/Logo.tsx`.
+**Type:** Funnel Display (headlines, labels) and Funnel Sans (body), from Google Fonts via `next/font`.
+
+**Logo:** the script wordmark is a vector traced from the supplied artwork (`components/wordmark.ts`), coloured with `currentColor`. A standalone copy in the site blue is at `public/emissaries-wordmark.svg`.
 
 ## Forms
 

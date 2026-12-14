@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Damion, Funnel_Display, Funnel_Sans } from "next/font/google";
+import { Funnel_Display, Funnel_Sans } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { site } from "@/content/site";
@@ -7,7 +7,6 @@ import "./globals.css";
 
 const funnelSans = Funnel_Sans({ subsets: ["latin"], variable: "--font-funnel-sans", display: "swap" });
 const funnelDisplay = Funnel_Display({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-funnel-display", display: "swap" });
-const damion = Damion({ subsets: ["latin"], weight: "400", variable: "--font-damion", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -41,7 +40,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${funnelSans.variable} ${funnelDisplay.variable} ${damion.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${funnelSans.variable} ${funnelDisplay.variable}`}>
       <head>
         {/* Marks JS as available so scroll reveals can start hidden without hiding content from no-JS visitors. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />

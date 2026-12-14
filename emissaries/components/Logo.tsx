@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WORDMARK_PATH, WORDMARK_VIEWBOX } from "./wordmark";
 
 type LogoProps = {
   size?: "sm" | "md" | "lg";
@@ -8,23 +9,28 @@ type LogoProps = {
   className?: string;
 };
 
-// Font size of the script; everything else is sized in em from it.
-const sizes = { sm: "text-[2.1rem]", md: "text-[2.9rem]", lg: "text-[5rem] md:text-[7rem]" };
+// Height of the script wordmark; the label is sized in em from it.
+const sizes = { sm: "text-[25px]", md: "text-[34px]", lg: "text-[64px] md:text-[96px]" };
 
 /**
- * The Emissaries wordmark: a bold connected script under a straight
- * "roofline" bar, over a tracked "REAL ESTATE". Text-based, so it stays sharp
- * at any size. The bar is sized in em so it scales with the script.
+ * The Emissaries logo: the traced script wordmark over a tracked
+ * "REAL ESTATE". Vector, so it stays sharp at any size, and coloured with
+ * currentColor so it follows the site palette.
  */
 export function Logo({ size = "md", tone = "deep", href = "/", className = "" }: LogoProps) {
   const color = tone === "ivory" ? "text-ivory" : "text-deep";
   const mark = (
     <span className={`inline-flex flex-col items-center leading-none ${color} ${sizes[size]} ${className}`}>
-      <span className="relative block pr-[0.04em] pt-[0.08em] font-script leading-[0.95]">
-        emissaries
-        <span aria-hidden className="absolute -right-[0.28em] left-[1.55em] top-[0.25em] h-[0.075em] bg-current" />
-      </span>
-      <span className="mt-[0.16em] pl-[0.5em] font-display text-[0.165em] font-semibold uppercase tracking-[0.5em]">
+      <svg
+        viewBox={WORDMARK_VIEWBOX}
+        className="block h-[1em] w-auto"
+        role={href === null ? "img" : undefined}
+        aria-label={href === null ? "emissaries" : undefined}
+        aria-hidden={href === null ? undefined : true}
+      >
+        <path fill="currentColor" d={WORDMARK_PATH} />
+      </svg>
+      <span className="mt-[0.42em] pl-[0.5em] font-display text-[0.25em] font-semibold uppercase tracking-[0.5em]">
         Real Estate
       </span>
     </span>
