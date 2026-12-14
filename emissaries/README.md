@@ -12,7 +12,7 @@ npm run build && npm start
 
 | To change… | Edit |
 | --- | --- |
-| Phone, email, address, hours, socials, license | `content/site.ts` |
+| Phone, email, address, hours, socials, license, service area | `content/site.ts` |
 | Agents | `content/agents.ts` |
 | Form fields and validation | `lib/inquiry.ts` (shared by browser and server) |
 | Colours, type, motion | `app/globals.css` (`@theme` tokens) |
@@ -29,10 +29,15 @@ Every form posts to `/api/inquiry`, which validates on the server and forwards t
 
 **Until that variable is set, nothing is sent.** The form tells the visitor plainly that their message was not sent and gives them the phone number and email instead. It never shows a false success.
 
+## Placeholders
+
+Unconfirmed business details are `null` in `content/site.ts` and `content/agents.ts`. Wherever the site needs one, it shows a dashed, bracketed **[Placeholder: …]** instead of an invented value (`components/Placeholder.tsx`). Setting the value in the content file replaces every placeholder for it at once. Structured data (`app/layout.tsx`) includes contact details only once they are set.
+
 ## Before launch
 
-- [ ] Replace every placeholder in `content/site.ts`. The current values use the reserved fictional 555-01xx phone range and the `.example` domain.
-- [ ] Replace the six **fictional agents** in `content/agents.ts`.
+- [ ] Fill in `content/site.ts`: phone, email, office address (or leave none), hours, social profiles, brokerage license line.
+- [ ] Fill in each agent's official title and a short, factual bio in `content/agents.ts`.
 - [ ] Set `INQUIRY_WEBHOOK_URL` and `NEXT_PUBLIC_SITE_URL` in your host.
-- [ ] Check copy for any claims and make them true.
-- [ ] Add state-required brokerage disclosures to the footer (`components/SiteFooter.tsx`).
+- [ ] Review the buyer price ranges and other form options in `lib/inquiry.ts` for the Utah County market.
+- [ ] Confirm the footer meets Utah's advertising rules for brokerages (`components/SiteFooter.tsx`).
+- [ ] Search the built site for "Placeholder" and confirm none remain.

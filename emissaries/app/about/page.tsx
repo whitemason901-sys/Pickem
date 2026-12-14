@@ -5,15 +5,28 @@ import { Reveal } from "@/components/Reveal";
 import { ClosingCta } from "@/components/ClosingCta";
 
 export const metadata: Metadata = {
-  title: "About",
-  description: "The story and values behind Emissaries Real Estate, a boutique brokerage built on relationships, trust and thoughtful representation.",
+  title: { absolute: "About Emissaries Real Estate | Utah County" },
+  description:
+    "Learn about Emissaries Real Estate, a three-agent Utah County brokerage built on personal relationships, thoughtful representation, and trust.",
 };
 
 const values = [
-  { title: "Listen first", body: "We ask more than we tell. The right home starts with understanding the life it needs to hold." },
-  { title: "Say it plainly", body: "Honest advice, even when it isn’t what you hoped to hear. You deserve the full picture." },
-  { title: "Take care", body: "With your time, your money and your home. We treat every decision as if it were our own." },
-  { title: "Stay close", body: "Many of our clients become friends. We’re still here long after the keys change hands." },
+  {
+    title: "Listen first",
+    body: "We’ll take the time to understand what you’re looking for before telling you what we think you need.",
+  },
+  {
+    title: "Say it plainly",
+    body: "Real estate can get complicated. We’ll explain things honestly and make sure you understand your options.",
+  },
+  {
+    title: "Take care",
+    body: "We know these decisions matter. We’ll treat your time, your money, and your trust accordingly.",
+  },
+  {
+    title: "Stay close",
+    body: "We’ll keep in touch, answer your questions, and make sure you know what’s happening along the way.",
+  },
 ];
 
 export default function AboutPage() {
@@ -28,13 +41,16 @@ export default function AboutPage() {
           </div>
           <Reveal delay={100} className="space-y-6 border-t-2 border-integrity pt-8 text-[1.15rem] leading-[1.7] text-integrity/75 md:col-span-6 md:col-start-7 md:mt-14">
             <p>
-              An emissary is someone sent ahead on another’s behalf, trusted to represent them well. That is how we see our
-              work. When you choose us, we go ahead for you: into the market, into negotiations, into the hundred details
-              that sit between you and a new front door.
+              An emissary is someone sent ahead on another person’s behalf. Someone trusted to represent their interests,
+              look out for them, and help navigate unfamiliar territory. That’s where our name comes from. We see our role
+              in much the same way. We go ahead for our clients, helping them understand the details, work through the
+              decisions, and feel confident about the people representing them.
             </p>
             <p>
-              We are a small team by choice. Fewer clients, more attention. It means you will always know who is looking
-              after you, and we will always know what matters to you.
+              We also believe the best relationships don’t come from trying to work with everyone. They come from having
+              the time to actually know the people you’re working with. That’s why we’re a team of three. We want to be
+              available, involved, and invested in the people we represent. To us, a successful experience isn’t just about
+              getting to closing. It’s about how you felt getting there.
             </p>
           </Reveal>
         </Container>

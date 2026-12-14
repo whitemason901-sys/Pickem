@@ -10,32 +10,38 @@ const funnelDisplay = Funnel_Display({ subsets: ["latin"], weight: ["500", "600"
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name} · Find your place in the world`, template: `%s · ${site.name}` },
+  title: { default: "Emissaries Real Estate | Utah County", template: `%s | ${site.name}` },
   description: site.description,
   openGraph: {
     type: "website",
     siteName: site.name,
-    title: site.name,
+    title: "Emissaries Real Estate | Utah County",
     description: site.description,
   },
 };
 
-export const viewport: Viewport = { themeColor: "#f8f7f3" };
+export const viewport: Viewport = { themeColor: "#f2fefc" };
 
+// Structured data carries confirmed facts only; contact details join once they are set in content/site.ts.
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "RealEstateAgent",
   name: site.name,
   url: site.url,
-  telephone: site.phone,
-  email: site.email,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: site.address.street,
-    addressLocality: site.address.city,
-    addressRegion: site.address.region,
-    postalCode: site.address.postalCode,
-  },
+  description: site.description,
+  areaServed: { "@type": "AdministrativeArea", name: site.serviceArea },
+  ...(site.phone && { telephone: site.phone.display }),
+  ...(site.email && { email: site.email }),
+  ...(site.address && {
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: site.address.street,
+      addressLocality: site.address.city,
+      addressRegion: site.address.region,
+      postalCode: site.address.postalCode,
+      addressCountry: "US",
+    },
+  }),
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

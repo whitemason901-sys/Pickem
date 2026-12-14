@@ -20,8 +20,8 @@ export type InquiryKind = "general" | "buyer" | "seller" | "property";
 
 const contactFields: Field[] = [
   { name: "name", label: "Your name", type: "text", required: true, autoComplete: "name" },
-  { name: "email", label: "Email", type: "email", required: true, autoComplete: "email" },
-  { name: "phone", label: "Phone (optional)", type: "tel", autoComplete: "tel" },
+  { name: "email", label: "Email address", type: "email", required: true, autoComplete: "email" },
+  { name: "phone", label: "Phone number (optional)", type: "tel", autoComplete: "tel" },
 ];
 
 export const forms: Record<InquiryKind, Field[]> = {
@@ -47,12 +47,12 @@ export const forms: Record<InquiryKind, Field[]> = {
     },
     {
       name: "budget",
-      label: "Price range",
+      label: "What’s your price range?",
       type: "select",
       options: ["Under $750k", "$750k to $1.25M", "$1.25M to $2M", "$2M to $3M", "$3M and above", "Not sure yet"],
     },
-    { name: "areas", label: "Neighborhoods you love", type: "text", placeholder: "Anywhere near the water…" },
-    { name: "message", label: "Tell us about the home you’re imagining", type: "textarea", wide: true },
+    { name: "areas", label: "Which neighborhoods interest you?", type: "text" },
+    { name: "message", label: "Tell us about the home you’re imagining.", type: "textarea", wide: true },
   ],
   seller: [
     ...contactFields,
@@ -71,7 +71,7 @@ export const forms: Record<InquiryKind, Field[]> = {
       required: true,
       options: ["Within 3 months", "3 to 6 months", "6 to 12 months", "Just curious about value"],
     },
-    { name: "message", label: "Anything we should know about the home?", type: "textarea", wide: true },
+    { name: "message", label: "Anything we should know about your home?", type: "textarea", wide: true },
   ],
   property: [
     ...contactFields,
@@ -97,14 +97,14 @@ export function validate(kind: InquiryKind, values: Values): Errors {
   for (const f of forms[kind]) {
     const v = (values[f.name] ?? "").trim();
     if (f.required && !v) {
-      errors[f.name] = f.type === "select" ? "Please choose an option." : "This field is required.";
+      errors[f.name] = f.type === "select" ? "Please select an option." : "This field is required.";
       continue;
     }
     if (!v) continue;
     if (v.length > (f.type === "textarea" ? 4000 : 200)) errors[f.name] = "That’s a little too long.";
-    else if (f.type === "email" && !EMAIL.test(v)) errors[f.name] = "Please enter a valid email address.";
+    else if (f.type === "email" && !EMAIL.test(v)) errors[f.name] = "Please enter a valid email.";
     else if (f.type === "tel" && !PHONE.test(v)) errors[f.name] = "Please enter a valid phone number.";
-    else if (f.options && !f.options.includes(v)) errors[f.name] = "Please choose an option.";
+    else if (f.options && !f.options.includes(v)) errors[f.name] = "Please select an option.";
   }
   return errors;
 }

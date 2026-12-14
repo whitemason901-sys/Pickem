@@ -1,33 +1,36 @@
 /**
- * Business details. Everything here is a PLACEHOLDER: replace before launch.
- * The 555-01xx phone range and the .example domain are reserved for fiction,
- * so nothing here can reach a real person by accident.
+ * Business details.
+ *
+ * Only facts the business has confirmed belong here. Anything still unknown is
+ * `null` (or an empty list), and the site shows a clearly marked
+ * "[Placeholder: …]" in its place rather than a made-up value. Fill these in
+ * before launch; every page picks them up automatically.
  */
 export const site = {
   name: "Emissaries Real Estate",
   shortName: "Emissaries",
   tagline: "Real estate, thoughtfully represented.",
   description:
-    "Emissaries Real Estate is a boutique brokerage offering calm, personal representation for buyers and sellers. A softer, more thoughtful approach to finding home.",
+    "A Utah County real estate brokerage built around personal relationships, honest guidance, and a more thoughtful way to buy and sell homes.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
 
-  phone: "(555) 010-0140",
-  phoneHref: "tel:+15550100140",
-  email: "hello@emissaries.example",
-  address: {
-    street: "123 Harbor Street, Suite 200",
-    city: "Your City",
-    region: "ST",
-    postalCode: "00000",
-  },
-  hours: ["Monday to Friday, 9am to 6pm", "Weekends by appointment"],
-  license: "Brokerage license #000000",
+  /** Confirmed. */
+  serviceArea: "Utah County, Utah",
+  basedIn: "Based in Utah County, Utah.",
 
-  social: [
-    { label: "Instagram", href: "https://instagram.com/", icon: "instagram" },
-    { label: "Facebook", href: "https://facebook.com/", icon: "facebook" },
-    { label: "LinkedIn", href: "https://linkedin.com/", icon: "linkedin" },
-  ] as const,
+  /** PLACEHOLDER: business phone, e.g. { display: "(801) 555-0000", href: "tel:+18015550000" }. */
+  phone: null as { display: string; href: string } | null,
+  /** PLACEHOLDER: business email address. */
+  email: null as string | null,
+  /** PLACEHOLDER: office address, if there is one. Leave null if there is no public office. */
+  address: null as { street: string; city: string; region: string; postalCode: string } | null,
+  /** PLACEHOLDER: business hours, one line each. */
+  hours: [] as string[],
+  /** PLACEHOLDER: brokerage license line, e.g. "Brokerage license #12345". */
+  license: null as string | null,
+
+  /** PLACEHOLDER: social profiles. Supported icons: instagram, facebook, linkedin. */
+  social: [] as { label: string; href: string; icon: "instagram" | "facebook" | "linkedin" }[],
 };
 
 export const nav = [

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { SocialIcon } from "./SocialIcon";
+import { EmailLink, PhoneLink, Placeholder } from "./Placeholder";
 import { nav, site } from "@/content/site";
 
 /** Small and ruled, on the darkest colour in the palette. */
@@ -26,39 +27,47 @@ export function SiteFooter() {
           </nav>
           <div className="md:col-span-3">
             <p className={heading}>Visit</p>
-            <address className="not-italic text-clarity/75">
-              {site.address.street}<br />
-              {site.address.city}, {site.address.region} {site.address.postalCode}
-            </address>
-            <ul className="mt-4 space-y-1 text-clarity/75">
-              {site.hours.map((h) => <li key={h}>{h}</li>)}
+            <p>{site.basedIn}</p>
+            {site.address && (
+              <address className="mt-2 not-italic">
+                {site.address.street}<br />
+                {site.address.city}, {site.address.region} {site.address.postalCode}
+              </address>
+            )}
+            <ul className="mt-4 space-y-1">
+              {site.hours.length ? site.hours.map((h) => <li key={h}>{h}</li>) : <li><Placeholder>business hours</Placeholder></li>}
             </ul>
           </div>
           <div className="md:col-span-3">
             <p className={heading}>Talk with us</p>
             <ul className="space-y-2.5">
-              <li><a href={site.phoneHref} className={link}>{site.phone}</a></li>
-              <li><a href={`mailto:${site.email}`} className={link}>{site.email}</a></li>
+              <li><PhoneLink className={link} /></li>
+              <li><EmailLink className={link} /></li>
             </ul>
-            <ul className="mt-6 flex gap-2">
-              {site.social.map((s) => (
-                <li key={s.label}>
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${s.label} (opens in a new tab)`}
-                    className="flex size-9 items-center justify-center rounded-full border border-clarity/25 text-clarity/85 transition-colors hover:border-serenity hover:bg-serenity hover:text-integrity"
-                  >
-                    <SocialIcon name={s.icon} className="size-4" />
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {site.social.length > 0 && (
+              <ul className="mt-6 flex gap-2">
+                {site.social.map((s) => (
+                  <li key={s.label}>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${s.label} (opens in a new tab)`}
+                      className="flex size-9 items-center justify-center rounded-full border border-clarity/25 text-clarity/85 transition-colors hover:border-serenity hover:bg-serenity hover:text-integrity"
+                    >
+                      <SocialIcon name={s.icon} className="size-4" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
         <div className="flex flex-col gap-2 border-t border-clarity/15 py-6 text-[0.78rem] text-clarity/75 md:flex-row md:justify-between">
-          <p>© {year} {site.name}. All rights reserved. {site.license}.</p>
+          <p>
+            © {year} {site.name}. All rights reserved.{" "}
+            {site.license ? `${site.license}.` : <Placeholder>brokerage license</Placeholder>}
+          </p>
           <p>Equal Housing Opportunity</p>
         </div>
       </div>

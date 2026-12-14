@@ -10,7 +10,7 @@ export function ClosingCta({
       Your next chapter <span className="muted">starts somewhere.</span>
     </>
   ),
-  body = "Tell us a little about where you are and where you hope to be. We will take it from there, at your pace.",
+  body = "Whether you’re ready to make a move or just starting to think about it, we’d love to hear what you have in mind.",
   cta = "Let’s Find It Together",
   href = "/contact",
 }: {

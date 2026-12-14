@@ -4,16 +4,43 @@ import { Container, SectionHeading } from "@/components/Section";
 import { ClosingCta } from "@/components/ClosingCta";
 
 const paths = [
-  { title: "Buying a home", blurb: "A patient search, honest advice and an advocate at every step.", href: "/buy", cta: "How we help buyers" },
-  { title: "Selling a home", blurb: "Your home, prepared with care and introduced to the right buyers.", href: "/sell", cta: "How we help sellers" },
-  { title: "Your next chapter", blurb: "Relocating, downsizing, starting over. We help you see what’s next.", href: "/contact", cta: "Start a conversation" },
+  {
+    title: "Buying a home",
+    blurb: "We’ll help you find the right fit, understand your options, and feel good about your decisions.",
+    href: "/buy",
+    cta: "How we help buyers",
+  },
+  {
+    title: "Selling a home",
+    blurb: "We’ll help you prepare, present, and sell your home with a plan that makes sense for you.",
+    href: "/sell",
+    cta: "How we help sellers",
+  },
+  {
+    title: "What’s next",
+    blurb: "A move, a fresh start, or simply exploring your options. We’re happy to talk it through.",
+    href: "/contact",
+    cta: "Start a conversation",
+  },
 ];
 
 const pillars = [
-  { title: "Personal attention", body: "A small team, so you always know who is looking after you." },
-  { title: "Transparency", body: "Clear advice, honest numbers and no surprises at the closing table." },
-  { title: "Communication", body: "Timely updates in the way you prefer, and answers when you need them." },
-  { title: "Thoughtful representation", body: "We advocate for you with care, never with pressure." },
+  {
+    title: "Personal attention",
+    body: "You’ll work with people who know your name, understand your priorities, and take the time to listen.",
+  },
+  {
+    title: "Transparency",
+    body: "We’ll tell you what you need to know, even when it’s not necessarily what you want to hear.",
+  },
+  {
+    title: "Communication",
+    body: "You’ll know where things stand, what comes next, and who to call when questions come up.",
+  },
+  {
+    title: "Thoughtful representation",
+    body: "We’ll look out for your interests, help you weigh your options, and never pressure you into a decision.",
+  },
 ];
 
 export default function Home() {
@@ -48,9 +75,9 @@ export default function Home() {
           />
           <Reveal delay={100} className="mt-14 grid gap-8 border-y border-integrity/80 py-10 md:grid-cols-12">
             <p className="text-[1.2rem] leading-relaxed text-integrity md:col-span-8">
-              Finding the right place is about more than square footage or a street address. It’s about discovering where
-              life happens, memories are made, and new chapters begin. At Emissaries Real Estate, we believe the experience
-              of getting there should feel just as meaningful.
+              Finding a home is about more than the number of bedrooms or the neighborhood. It’s about finding a place that
+              feels right for the life you’re building. We started Emissaries because we believe the people helping you get
+              there matter, too. Buying or selling a home is personal, and we think it should be treated that way.
             </p>
             <div className="md:col-span-3 md:col-start-10 md:self-end md:text-right">
               <ButtonLink href="/about" variant="link">Our story</ButtonLink>
@@ -92,8 +119,9 @@ export default function Home() {
               Rooted in relationships. <span className="text-serenity">Guided by trust.</span>
             </h2>
             <p className="mx-auto mt-8 max-w-2xl text-[1.2rem] leading-relaxed text-clarity/85">
-              We take on fewer clients so we can give each one more. You’ll hear from us often, understand every decision,
-              and never feel rushed toward one.
+              We’re a small team by choice. We’d rather get to know the people we work with than treat real estate like a
+              numbers game. You’ll get honest advice, clear communication, and people who genuinely care about getting it
+              right.
             </p>
           </Reveal>
           <ol className="mt-20 grid border-t-2 border-clarity sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4 lg:gap-x-0">

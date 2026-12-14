@@ -3,7 +3,7 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { ChevronDown, Check } from "lucide-react";
 import { forms, validate, type Errors, type InquiryKind, type Values } from "@/lib/inquiry";
-import { site } from "@/content/site";
+import { EmailLink, PhoneLink } from "./Placeholder";
 
 type Status =
   | { state: "idle" }
@@ -95,8 +95,10 @@ export function InquiryForm({
         <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-depth text-clarity">
           <Check aria-hidden className="size-5" />
         </span>
-        <p className="display mt-6 text-[2rem]">Thank you. We’ve received your note.</p>
-        <p className="mx-auto mt-3 max-w-sm text-integrity/75">Someone from our team will be in touch within one business day.</p>
+        <p className="display mt-6 text-[2rem]">Thanks for reaching out.</p>
+        <p className="mx-auto mt-3 max-w-sm text-integrity/75">
+          We’ve received your note. Someone from our team will be in touch within one business day.
+        </p>
       </div>
     );
   }
@@ -195,14 +197,14 @@ export function InquiryForm({
         {status.state === "unavailable" && (
           <div className="border-l-4 border-depth bg-serenity/40 px-5 py-4 text-[0.9rem] leading-relaxed text-integrity">
             <strong className="font-semibold">Your message was not sent.</strong> Online inquiries aren’t connected yet.
-            Please call us at <a className="underline" href={site.phoneHref}>{site.phone}</a> or email{" "}
-            <a className="underline" href={`mailto:${site.email}`}>{site.email}</a>. Your details are still in the form.
+            Please call us at <PhoneLink className="underline" /> or email <EmailLink className="underline" />. Your
+            details are still in the form.
           </div>
         )}
         {status.state === "failed" && (
           <div className="border-l-4 border-depth bg-serenity/40 px-5 py-4 text-[0.9rem] leading-relaxed text-integrity">
             <strong className="font-semibold">Something went wrong and your message was not sent.</strong> Please try again, or
-            reach us at <a className="underline" href={site.phoneHref}>{site.phone}</a>.
+            reach us at <PhoneLink className="underline" />.
           </div>
         )}
       </div>

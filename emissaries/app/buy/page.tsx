@@ -6,16 +6,32 @@ import { Reveal } from "@/components/Reveal";
 import { InquiryForm } from "@/components/InquiryForm";
 
 export const metadata: Metadata = {
-  title: "Buy a Home",
-  description: "How Emissaries Real Estate helps buyers find the right home: a patient search, honest advice and steady representation.",
+  title: { absolute: "Buy a Home in Utah County | Emissaries" },
+  description:
+    "Looking to buy a home in Utah County? Get honest advice, personal attention, and thoughtful guidance from Emissaries Real Estate.",
 };
 
 const steps = [
-  { title: "A first conversation", body: "We start by listening: how you live, what you need, what you’d love, and what you can comfortably spend." },
-  { title: "Getting ready", body: "We connect you with trusted lenders for pre-approval and walk you through costs and timing." },
-  { title: "The search", body: "We tour with you and share what we notice: the light, the layout, the street, the things that matter in five years." },
-  { title: "Making an offer", body: "We study comparable sales, advise on price and terms, and negotiate with care." },
-  { title: "Inspection to keys", body: "We coordinate inspections, appraisal and paperwork until you walk through your own front door." },
+  {
+    title: "A first conversation",
+    body: "First, we’ll get to know you. We’ll talk about what you’re looking for, what matters most, and how we can help.",
+  },
+  {
+    title: "Getting ready",
+    body: "We’ll walk through pre-approval, financing, expected costs, and what to have in place before you start looking.",
+  },
+  {
+    title: "The search",
+    body: "We’ll explore homes together, schedule showings, and help you figure out which places are worth a closer look.",
+  },
+  {
+    title: "Making an offer",
+    body: "When you find the right fit, we’ll help you understand pricing, put together an offer, and work through negotiations.",
+  },
+  {
+    title: "Inspection to keys",
+    body: "We’ll help you navigate inspections, paperwork, deadlines, and all the little details between an accepted offer and closing.",
+  },
 ];
 
 export default function BuyPage() {
@@ -24,7 +40,7 @@ export default function BuyPage() {
       <PageHero
         eyebrow="Buying with Emissaries"
         title={<>Come home to <span className="muted">somewhere new.</span></>}
-        intro="Buying a home is one of life’s bigger decisions. We make it feel clear, calm and entirely yours."
+        intro="Buying a home is a big decision. You deserve people who listen, answer your questions, and help you feel confident about the choices ahead."
       />
       <section className="py-24 md:py-32">
         <Container>
@@ -38,7 +54,7 @@ export default function BuyPage() {
             <SectionHeading
               eyebrow="Start your search"
               title={<>Tell us what home <span className="muted">means to you.</span></>}
-              intro="Share a few details and an agent will reach out to plan your search. There is no cost to talk with us."
+              intro="Everyone has a different idea of what home looks like. Tell us a little about yours, and we’ll take it from there."
             />
           </div>
           <Reveal delay={100} className="bg-serenity p-6 sm:p-10 lg:col-span-7 lg:col-start-6">

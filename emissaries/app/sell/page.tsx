@@ -6,16 +6,32 @@ import { Reveal } from "@/components/Reveal";
 import { InquiryForm } from "@/components/InquiryForm";
 
 export const metadata: Metadata = {
-  title: "Sell Your Home",
-  description: "Sell with Emissaries Real Estate: careful pricing, thoughtful preparation and considered marketing. Request a home valuation.",
+  title: { absolute: "Sell Your Home in Utah County | Emissaries" },
+  description:
+    "Thinking about selling your Utah County home? Get a thoughtful selling strategy, honest guidance, and personal representation.",
 };
 
 const steps = [
-  { title: "Valuation & strategy", body: "We walk through your home, study the market, and give you an honest price range with the reasoning behind it." },
-  { title: "Preparation", body: "A room-by-room plan: repairs worth making, ones to skip, and staging. We can coordinate trusted local trades." },
-  { title: "Marketing", body: "Professional photography, a story about how the home feels to live in, and outreach to the buyers most likely to love it." },
-  { title: "Showings & offers", body: "We host every showing, share feedback with you, and help you weigh offers on more than price alone." },
-  { title: "To the closing table", body: "We manage inspections, appraisal and every deadline, so the last weeks feel as calm as the first." },
+  {
+    title: "Valuation & strategy",
+    body: "We’ll look at your property, talk about your goals, and put together a realistic plan for selling.",
+  },
+  {
+    title: "Preparation",
+    body: "We’ll help you decide what needs attention, what doesn’t, and how to get your home ready for buyers.",
+  },
+  {
+    title: "Marketing",
+    body: "We’ll put together a thoughtful presentation of your home and get it in front of prospective buyers.",
+  },
+  {
+    title: "Showings & offers",
+    body: "We’ll coordinate showings, share feedback, and help you understand your options when offers come in.",
+  },
+  {
+    title: "To the closing table",
+    body: "We’ll help keep track of the details, deadlines, and paperwork so you know what to expect through closing.",
+  },
 ];
 
 export default function SellPage() {
@@ -24,7 +40,7 @@ export default function SellPage() {
       <PageHero
         eyebrow="Selling with Emissaries"
         title={<>Your home, <span className="muted">beautifully introduced.</span></>}
-        intro="We prepare, present and represent your home with the care you have put into living there."
+        intro="Selling your home is a big decision, and there’s a lot that goes into getting it right. We’ll help you understand your options and make a plan that works for you."
       />
       <section className="py-24 md:py-32">
         <Container>
@@ -38,7 +54,7 @@ export default function SellPage() {
             <SectionHeading
               eyebrow="Home valuation"
               title={<>What is your home <span className="muted">worth today?</span></>}
-              intro="Request a complimentary, no-obligation valuation. An agent will review recent sales and reach out to arrange a visit."
+              intro="Curious what your home might sell for? Tell us a little about the property. We’ll take a look and start a conversation about your options."
             />
           </div>
           <Reveal delay={100} className="bg-serenity p-6 sm:p-10 lg:col-span-7 lg:col-start-6">

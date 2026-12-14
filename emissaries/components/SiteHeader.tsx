@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "./Logo";
-import { nav, site } from "@/content/site";
+import { nav } from "@/content/site";
+import { EmailLink, PhoneLink } from "./Placeholder";
 
 /** Frosted, translucent bar with a hairline edge, in the manner of Apple's global nav. */
 export function SiteHeader() {
@@ -97,8 +98,8 @@ export function SiteHeader() {
               Get in Touch
             </Link>
             <div className="space-y-1 text-integrity/75">
-              <a className="block" href={site.phoneHref}>{site.phone}</a>
-              <a className="block" href={`mailto:${site.email}`}>{site.email}</a>
+              <p><PhoneLink /></p>
+              <p><EmailLink /></p>
             </div>
           </div>
         </nav>
