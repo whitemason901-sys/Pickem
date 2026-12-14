@@ -23,28 +23,26 @@ export default function BuyPage() {
     <>
       <PageHero
         eyebrow="Buying with Emissaries"
-        title={<>Come home to <em className="text-deep">somewhere new.</em></>}
+        title={<>Come home to <span className="muted">somewhere new.</span></>}
         intro="Buying a home is one of life’s bigger decisions. We make it feel clear, calm and entirely yours."
       />
       <section className="py-24 md:py-32">
         <Container>
-          <ProcessSteps
-            heading={<SectionHeading eyebrow="The process" title={<>Five steps, <em>one steady hand.</em></>} />}
-            steps={steps}
-          />
+          <SectionHeading eyebrow="The process" title={<>Five steps. <span className="muted">One steady hand.</span></>} className="mb-14" />
+          <ProcessSteps steps={steps} />
         </Container>
       </section>
       <section id="start" className="scroll-mt-24 pb-24 md:pb-32">
-        <Container className="grid gap-16 lg:grid-cols-12">
+        <Container className="grid gap-14 border-t-2 border-navy pt-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <SectionHeading
               eyebrow="Start your search"
-              title={<>Tell us what <em>home means to you.</em></>}
+              title={<>Tell us what home <span className="muted">means to you.</span></>}
               intro="Share a few details and an agent will reach out to plan your search. There is no cost to talk with us."
             />
           </div>
-          <Reveal delay={120} className="rounded-[2rem] bg-powder p-6 sm:p-10 lg:col-span-7 lg:col-start-6">
-            <InquiryForm kind="buyer" submitLabel="Start My Search" />
+          <Reveal delay={100} className="bg-powder p-6 sm:p-10 lg:col-span-7 lg:col-start-6">
+            <InquiryForm kind="buyer" submitLabel="Start my search" />
           </Reveal>
         </Container>
       </section>

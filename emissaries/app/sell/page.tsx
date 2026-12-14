@@ -23,28 +23,26 @@ export default function SellPage() {
     <>
       <PageHero
         eyebrow="Selling with Emissaries"
-        title={<>Your home, <em className="text-deep">beautifully introduced.</em></>}
+        title={<>Your home, <span className="muted">beautifully introduced.</span></>}
         intro="We prepare, present and represent your home with the care you have put into living there."
       />
       <section className="py-24 md:py-32">
         <Container>
-          <ProcessSteps
-            heading={<SectionHeading eyebrow="The selling process" title={<>Clear steps, <em>no surprises.</em></>} />}
-            steps={steps}
-          />
+          <SectionHeading eyebrow="The selling process" title={<>Clear steps. <span className="muted">No surprises.</span></>} className="mb-14" />
+          <ProcessSteps steps={steps} />
         </Container>
       </section>
       <section id="valuation" className="scroll-mt-24 pb-24 md:pb-32">
-        <Container className="grid gap-16 lg:grid-cols-12">
+        <Container className="grid gap-14 border-t-2 border-navy pt-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <SectionHeading
               eyebrow="Home valuation"
-              title={<>What is your home <em>worth today?</em></>}
+              title={<>What is your home <span className="muted">worth today?</span></>}
               intro="Request a complimentary, no-obligation valuation. An agent will review recent sales and reach out to arrange a visit."
             />
           </div>
-          <Reveal delay={120} className="rounded-[2rem] bg-powder p-6 sm:p-10 lg:col-span-7 lg:col-start-6">
-            <InquiryForm kind="seller" submitLabel="Request My Valuation" />
+          <Reveal delay={100} className="bg-powder p-6 sm:p-10 lg:col-span-7 lg:col-start-6">
+            <InquiryForm kind="seller" submitLabel="Request my valuation" />
           </Reveal>
         </Container>
       </section>

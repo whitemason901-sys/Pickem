@@ -19,6 +19,8 @@ npm run build && npm start
 
 The site is currently type and colour only, with no photography.
 
+**Type:** Damion (logo script only), Funnel Display (headlines, labels) and Funnel Sans (body), all from Google Fonts via `next/font`. The logo is text plus one CSS bar, in `components/Logo.tsx`.
+
 ## Forms
 
 Every form posts to `/api/inquiry`, which validates on the server and forwards the submission as JSON to `INQUIRY_WEBHOOK_URL` (a CRM webhook, Zapier/Make, Formspree, or your own email function). See `.env.example`.

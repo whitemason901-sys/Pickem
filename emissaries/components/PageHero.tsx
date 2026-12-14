@@ -1,23 +1,24 @@
 import type { ReactNode } from "react";
-import { Horizon } from "./Wave";
+import { Container } from "./Section";
 
-/** Type-only hero: a soft powder-to-ivory wash with the page's headline. */
+/** Inner-page hero: a flat powder band with straight edges and a big headline. */
 export function PageHero({ eyebrow, title, intro }: { eyebrow: string; title: ReactNode; intro?: ReactNode }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-powder via-ice to-ivory">
-      <div aria-hidden className="pointer-events-none absolute -right-32 -top-20 size-[480px] rounded-full bg-sky/50 blur-3xl" />
-      <div className="relative mx-auto w-full max-w-[1320px] px-6 pb-20 pt-40 sm:px-10 md:pb-28 md:pt-52 lg:px-14">
-        <p className="eyebrow animate-rise">{eyebrow}</p>
-        <h1 className="display animate-rise mt-6 max-w-4xl text-[3rem] sm:text-6xl md:text-[5.2rem]" style={{ ["--rise-delay" as string]: "120ms" }}>
+    <section className="border-b border-deep/15 bg-powder">
+      <Container className="pb-20 pt-36 md:pb-28 md:pt-44">
+        <div className="animate-rise flex items-center gap-4">
+          <span aria-hidden className="bar animate-draw" />
+          <p className="eyebrow">{eyebrow}</p>
+        </div>
+        <h1 className="display animate-rise mt-7 max-w-4xl text-[3rem] sm:text-6xl md:text-[5.25rem]" style={{ ["--rise-delay" as string]: "100ms" }}>
           {title}
         </h1>
         {intro && (
-          <p className="lede animate-rise mt-7 max-w-xl" style={{ ["--rise-delay" as string]: "240ms" }}>
+          <p className="lede animate-rise mt-7 max-w-2xl" style={{ ["--rise-delay" as string]: "200ms" }}>
             {intro}
           </p>
         )}
-        <Horizon className="animate-rise mt-10 h-6 w-40 text-mist" />
-      </div>
+      </Container>
     </section>
   );
 }

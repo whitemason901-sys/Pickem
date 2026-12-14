@@ -1,30 +1,25 @@
-import type { ReactNode } from "react";
 import { Reveal } from "./Reveal";
 
 export type Step = { title: string; body: string };
 
-/**
- * A sticky heading on the left, a quiet numbered path on the right.
- * Reads as a journey rather than a grid of boxes.
- */
-export function ProcessSteps({ heading, steps }: { heading: ReactNode; steps: Step[] }) {
+/** A ruled table of steps: number, title, description. */
+export function ProcessSteps({ steps }: { steps: Step[] }) {
   return (
-    <div className="grid gap-14 md:grid-cols-12 md:gap-10">
-      <div className="md:col-span-5">
-        <div className="md:sticky md:top-32">{heading}</div>
-      </div>
-      <ol className="relative md:col-span-7 md:col-start-6 lg:col-span-6 lg:col-start-7">
-        <span aria-hidden className="absolute bottom-6 left-[1.35rem] top-6 w-px bg-gradient-to-b from-sky via-mist/60 to-transparent" />
-        {steps.map((s, i) => (
-          <Reveal as="li" key={s.title} delay={i * 60} className="relative pb-12 pl-20 last:pb-0">
-            <span className="absolute left-0 top-0 flex size-11 items-center justify-center rounded-full border border-mist/60 bg-ivory font-serif text-lg italic text-deep">
-              {i + 1}
-            </span>
-            <h3 className="font-serif text-[1.75rem] leading-tight text-navy">{s.title}</h3>
-            <p className="mt-3 max-w-lg leading-relaxed text-slate">{s.body}</p>
-          </Reveal>
-        ))}
-      </ol>
-    </div>
+    <ol className="border-b border-deep/15">
+      {steps.map((s, i) => (
+        <Reveal
+          as="li"
+          key={s.title}
+          delay={i * 60}
+          className="grid gap-3 border-t border-deep/15 py-9 md:grid-cols-12 md:gap-8 md:py-11"
+        >
+          <span className="font-display text-sm font-semibold tabular-nums text-tide md:col-span-1 md:pt-2">
+            {String(i + 1).padStart(2, "0")}
+          </span>
+          <h3 className="display text-[1.85rem] md:col-span-4 md:text-[2.1rem]">{s.title}</h3>
+          <p className="max-w-xl text-[1.05rem] leading-relaxed text-slate md:col-span-7 md:pt-1.5">{s.body}</p>
+        </Reveal>
+      ))}
+    </ol>
   );
 }

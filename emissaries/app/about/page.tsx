@@ -19,14 +19,14 @@ const values = [
 export default function AboutPage() {
   return (
     <>
-      <PageHero eyebrow="About Emissaries" title={<>A softer approach <em className="text-deep">to finding home.</em></>} />
+      <PageHero eyebrow="About Emissaries" title={<>A softer approach <span className="muted">to finding home.</span></>} />
 
       <section className="py-24 md:py-32">
         <Container className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <SectionHeading eyebrow="Our story" title={<>Why we are <em>called emissaries.</em></>} />
+            <SectionHeading eyebrow="Our story" title={<>Why we are <span className="muted">called emissaries.</span></>} />
           </div>
-          <Reveal delay={100} className="space-y-6 text-[1.075rem] leading-[1.85] text-slate md:col-span-6 md:col-start-7">
+          <Reveal delay={100} className="space-y-6 border-t-2 border-navy pt-8 text-[1.15rem] leading-[1.7] text-slate md:col-span-6 md:col-start-7 md:mt-14">
             <p>
               An emissary is someone sent ahead on another’s behalf, trusted to represent them well. That is how we see our
               work. When you choose us, we go ahead for you: into the market, into negotiations, into the hundred details
@@ -40,17 +40,20 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      <section className="bg-ice py-24 md:py-32">
+      <section className="border-y border-deep/15 bg-ice py-24 md:py-32">
         <Container>
-          <SectionHeading eyebrow="What we value" title={<>Four promises <em>we keep.</em></>} align="center" />
-          <ul className="mx-auto mt-16 grid max-w-5xl gap-x-16 gap-y-12 md:grid-cols-2">
+          <SectionHeading eyebrow="What we value" title={<>Four promises <span className="muted">we keep.</span></>} />
+          <ul className="mt-14 grid border-t-2 border-navy md:grid-cols-2">
             {values.map((v, i) => (
-              <Reveal as="li" key={v.title} delay={i * 90} className="flex gap-6">
-                <span className="font-script text-5xl leading-none text-mist">{i + 1}</span>
-                <div>
-                  <h3 className="font-serif text-[1.9rem] text-navy">{v.title}</h3>
-                  <p className="mt-2 leading-relaxed text-slate">{v.body}</p>
-                </div>
+              <Reveal
+                as="li"
+                key={v.title}
+                delay={i * 80}
+                className="border-b border-deep/15 py-10 md:px-10 md:odd:border-r md:odd:pl-0 md:even:pr-0 md:[&:nth-last-child(-n+2)]:border-b-0"
+              >
+                <span className="font-display text-sm font-semibold tabular-nums text-tide">0{i + 1}</span>
+                <h3 className="display mt-4 text-[2rem]">{v.title}</h3>
+                <p className="mt-3 max-w-md leading-relaxed text-slate">{v.body}</p>
               </Reveal>
             ))}
           </ul>

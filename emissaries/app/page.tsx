@@ -1,15 +1,12 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { ButtonLink } from "@/components/Button";
 import { Reveal } from "@/components/Reveal";
 import { Container, SectionHeading } from "@/components/Section";
-import { Horizon, Wave } from "@/components/Wave";
 import { ClosingCta } from "@/components/ClosingCta";
 
 const paths = [
-  { title: "Buying a Home", blurb: "A patient search, honest advice and an advocate at every step.", href: "/buy", tone: "bg-powder" },
-  { title: "Selling a Home", blurb: "Your home, prepared with care and introduced to the right buyers.", href: "/sell", tone: "bg-sand" },
-  { title: "Finding Your Next Chapter", blurb: "Relocating, downsizing, starting over. We help you see what’s next.", href: "/contact", tone: "bg-sky/70" },
+  { title: "Buying a home", blurb: "A patient search, honest advice and an advocate at every step.", href: "/buy", cta: "How we help buyers" },
+  { title: "Selling a home", blurb: "Your home, prepared with care and introduced to the right buyers.", href: "/sell", cta: "How we help sellers" },
+  { title: "Your next chapter", blurb: "Relocating, downsizing, starting over. We help you see what’s next.", href: "/contact", cta: "Start a conversation" },
 ];
 
 const pillars = [
@@ -23,98 +20,97 @@ export default function Home() {
   return (
     <>
       {/* Hero */}
-      <section aria-label="Introduction" className="relative flex min-h-[92svh] items-center overflow-hidden bg-gradient-to-b from-powder via-ice to-ivory">
-        <div aria-hidden className="pointer-events-none absolute -right-40 top-10 size-[560px] rounded-full bg-sky/60 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -left-40 bottom-0 size-[420px] rounded-full bg-sand/80 blur-3xl" />
-        <Container className="relative pb-20 pt-40">
+      <section aria-label="Introduction" className="border-b border-deep/15 bg-powder">
+        <Container className="pb-24 pt-40 text-center md:pb-32 md:pt-52">
           <p className="eyebrow animate-rise">Emissaries Real Estate</p>
           <h1
-            className="display animate-rise mt-6 text-[3.4rem] sm:text-7xl md:text-[7rem] md:leading-[0.96]"
-            style={{ ["--rise-delay" as string]: "150ms" }}
+            className="display animate-rise mx-auto mt-7 max-w-5xl text-[3.4rem] sm:text-7xl md:text-[7.5rem] md:leading-[0.95]"
+            style={{ ["--rise-delay" as string]: "120ms" }}
           >
-            Find your place <br className="hidden sm:block" />
-            <em className="text-deep">in the world.</em>
+            Find your place <span className="muted">in the world.</span>
           </h1>
-          <p className="animate-rise mt-8 flex items-center gap-4 text-lg text-slate md:text-xl" style={{ ["--rise-delay" as string]: "300ms" }}>
-            <Horizon className="hidden h-4 w-16 text-mist sm:block" />
+          <p className="lede animate-rise mx-auto mt-8 max-w-xl text-[1.35rem]" style={{ ["--rise-delay" as string]: "240ms" }}>
             Real estate, thoughtfully represented.
           </p>
-          <div className="animate-rise mt-11 flex flex-wrap gap-4" style={{ ["--rise-delay" as string]: "450ms" }}>
-            <ButtonLink href="/buy" arrow>Start Your Search</ButtonLink>
-            <ButtonLink href="/contact" variant="outline">Let’s Connect</ButtonLink>
+          <div className="animate-rise mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4" style={{ ["--rise-delay" as string]: "360ms" }}>
+            <ButtonLink href="/buy">Start your search</ButtonLink>
+            <ButtonLink href="/contact" variant="link">Let’s connect</ButtonLink>
           </div>
         </Container>
       </section>
 
-      {/* Introduction */}
+      {/* Introduction: a statement bracketed by rules */}
       <section className="py-24 md:py-36">
-        <Container className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-5">
-            <SectionHeading eyebrow="Welcome to Emissaries" title={<>More than a transaction. <em className="text-deep">A place to belong.</em></>} />
-          </div>
-          <Reveal delay={120} className="md:col-span-6 md:col-start-7 md:pt-12">
-            <p className="lede">
+        <Container>
+          <SectionHeading
+            eyebrow="Welcome to Emissaries"
+            title={<>More than a transaction. <span className="muted">A place to belong.</span></>}
+          />
+          <Reveal delay={100} className="mt-14 grid gap-8 border-y border-navy/80 py-10 md:grid-cols-12">
+            <p className="text-[1.2rem] leading-relaxed text-charcoal md:col-span-8">
               Finding the right place is about more than square footage or a street address. It’s about discovering where
               life happens, memories are made, and new chapters begin. At Emissaries Real Estate, we believe the experience
               of getting there should feel just as meaningful.
             </p>
-            <div className="mt-10 flex items-center gap-8">
-              <ButtonLink href="/about" variant="outline" arrow>Our Story</ButtonLink>
-              <span className="font-script text-3xl text-mist">with care</span>
+            <div className="md:col-span-3 md:col-start-10 md:self-end md:text-right">
+              <ButtonLink href="/about" variant="link">Our story</ButtonLink>
             </div>
           </Reveal>
         </Container>
       </section>
 
-      {/* Three ways we help */}
-      <section className="pb-24 md:pb-32">
+      {/* Three ways we help: a ruled three-column grid */}
+      <section className="pb-24 md:pb-36">
         <Container>
-          <SectionHeading eyebrow="How we help" title={<>Wherever you are <em>in the journey.</em></>} />
-          <ul className="mt-14 grid gap-6 md:grid-cols-3">
+          <SectionHeading eyebrow="How we help" title={<>Wherever you are <span className="muted">in the journey.</span></>} />
+          <ul className="mt-14 grid border-t-2 border-navy md:grid-cols-3">
             {paths.map((p, i) => (
-              <Reveal as="li" key={p.title} delay={i * 120}>
-                <Link href={p.href} className={`group flex h-full flex-col rounded-[1.75rem] p-8 transition-transform duration-700 ease-[var(--ease-soft)] hover:-translate-y-1 md:p-10 ${p.tone}`}>
-                  <span className="font-serif text-lg italic text-deep">0{i + 1}</span>
-                  <h3 className="display mt-10 text-[2.1rem] md:mt-16">{p.title}</h3>
-                  <p className="mb-8 mt-3 leading-relaxed text-charcoal/80">{p.blurb}</p>
-                  <span className="mt-auto inline-flex size-11 items-center justify-center rounded-full border border-deep/30 text-deep transition-all duration-500 group-hover:rotate-45 group-hover:border-deep group-hover:bg-deep group-hover:text-ivory">
-                    <ArrowUpRight aria-hidden className="size-5" strokeWidth={1.5} />
-                  </span>
-                </Link>
+              <Reveal
+                as="li"
+                key={p.title}
+                delay={i * 100}
+                className="flex flex-col border-b border-deep/15 py-10 md:border-b-0 md:border-l md:px-8 md:py-12 md:first:border-l-0 md:first:pl-0"
+              >
+                <span className="font-display text-sm font-semibold tabular-nums text-tide">0{i + 1}</span>
+                <h3 className="display mt-6 text-[2.1rem]">{p.title}</h3>
+                <p className="mb-8 mt-3 leading-relaxed text-slate">{p.blurb}</p>
+                <div className="mt-auto">
+                  <ButtonLink href={p.href} variant="link">{p.cta}</ButtonLink>
+                </div>
               </Reveal>
             ))}
           </ul>
         </Container>
       </section>
 
-      {/* Philosophy */}
-      <section className="relative">
-        <Wave fill="#b9d4e5" />
-        <div className="bg-sky">
-          <Container className="pb-24 pt-12 md:pb-32 md:pt-16">
-            <Reveal className="mx-auto max-w-4xl text-center">
-              <p className="eyebrow !text-navy/70">Our Philosophy</p>
-              <h2 className="display mt-6 text-[2.8rem] sm:text-6xl md:text-[5rem]">
-                Rooted in relationships. <br className="hidden md:block" />
-                <em className="text-deep">Guided by trust.</em>
-              </h2>
-              <p className="mx-auto mt-8 max-w-2xl text-[1.08rem] leading-relaxed text-navy/80">
-                We take on fewer clients so we can give each one more. You’ll hear from us often, understand every decision,
-                and never feel rushed toward one.
-              </p>
-            </Reveal>
-            <ol className="mx-auto mt-20 grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-              {pillars.map((p, i) => (
-                <Reveal as="li" key={p.title} delay={i * 110} className="border-t border-navy/20 pt-6">
-                  <span className="font-serif text-lg italic text-deep">0{i + 1}</span>
-                  <h3 className="mt-2 font-serif text-[1.65rem] leading-tight text-navy">{p.title}</h3>
-                  <p className="mt-3 text-[0.93rem] leading-relaxed text-navy/75">{p.body}</p>
-                </Reveal>
-              ))}
-            </ol>
-          </Container>
-        </div>
-        <Wave fill="#f8f7f3" flip className="-mt-px bg-sky" />
+      {/* Philosophy: a flat sky band */}
+      <section className="border-y border-deep/15 bg-sky">
+        <Container className="py-24 md:py-32">
+          <Reveal className="mx-auto max-w-4xl text-center">
+            <p className="eyebrow !text-navy">Our philosophy</p>
+            <h2 className="display mt-6 text-[2.8rem] sm:text-6xl md:text-[5.25rem]">
+              Rooted in relationships. <span className="text-deep">Guided by trust.</span>
+            </h2>
+            <p className="mx-auto mt-8 max-w-2xl text-[1.2rem] leading-relaxed text-navy/85">
+              We take on fewer clients so we can give each one more. You’ll hear from us often, understand every decision,
+              and never feel rushed toward one.
+            </p>
+          </Reveal>
+          <ol className="mt-20 grid border-t-2 border-navy sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4 lg:gap-x-0">
+            {pillars.map((p, i) => (
+              <Reveal
+                as="li"
+                key={p.title}
+                delay={i * 90}
+                className="border-b border-navy/20 py-8 lg:border-b-0 lg:border-l lg:px-6 lg:first:border-l-0 lg:first:pl-0"
+              >
+                <span className="font-display text-sm font-semibold tabular-nums text-deep">0{i + 1}</span>
+                <h3 className="display mt-4 text-[1.6rem]">{p.title}</h3>
+                <p className="mt-3 leading-relaxed text-navy/80">{p.body}</p>
+              </Reveal>
+            ))}
+          </ol>
+        </Container>
       </section>
 
       <ClosingCta />

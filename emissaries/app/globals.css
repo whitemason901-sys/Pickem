@@ -2,26 +2,27 @@
 
 /*
  * Emissaries design tokens.
- * Blues carry the brand; ivory and sand carry the page. Muted Blue (#88AEC5)
- * and Sky are decorative only: they fail contrast as text on light grounds.
+ * Blues carry the brand; ivory carries the page. Lines are straight and thin.
+ * Mist and Sky are decorative only (they fail contrast as text on light grounds);
+ * Tide is the lightest blue allowed for large text.
  */
 @theme {
   --color-ice: #eef5f9;
   --color-powder: #dceaf2;
   --color-sky: #b9d4e5;
   --color-mist: #88aec5;
+  --color-tide: #5a8199;
   --color-deep: #385b70;
   --color-navy: #22384a;
   --color-ivory: #f8f7f3;
-  --color-shell: #fbfaf7;
+  --color-shell: #fdfcfa;
   --color-sand: #eae5dc;
-  --color-dune: #d9cfbf;
   --color-charcoal: #303b42;
   --color-slate: #56656e;
 
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
-  --font-script: var(--font-parisienne), cursive;
+  --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-funnel-display), ui-sans-serif, system-ui, sans-serif;
+  --font-script: var(--font-damion), cursive;
 
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -35,7 +36,8 @@
     background: var(--color-ivory);
     color: var(--color-charcoal);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01";
+    font-size: 17px;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -51,49 +53,51 @@
 }
 
 @layer components {
-  /* Small tracked label above headlines */
+  /* Small tracked label, set like "REAL ESTATE" in the logo */
   .eyebrow {
-    font-family: var(--font-sans);
-    font-size: 0.72rem;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.28em;
+    letter-spacing: 0.24em;
     text-transform: uppercase;
     color: var(--color-deep);
   }
-  /* Editorial display headline */
+  /* Large display headline: tight, round, confident */
   .display {
-    font-family: var(--font-serif);
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    line-height: 1.04;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
     color: var(--color-navy);
     text-wrap: balance;
   }
-  .display em {
-    font-style: italic;
-    font-weight: 400;
+  /* The muted second half of a two-tone headline */
+  .display .muted {
+    color: var(--color-tide);
   }
   .lede {
-    font-size: 1.075rem;
-    line-height: 1.8;
+    font-size: 1.2rem;
+    line-height: 1.6;
     color: var(--color-slate);
   }
-  /* Arch: the brand's doorway motif. Used on images that invite you in. */
-  .arch {
-    border-radius: 999px 999px 0.75rem 0.75rem;
+  /* The brand's short straight bar, echoing the logo's roofline */
+  .bar {
+    display: block;
+    width: 2.75rem;
+    height: 4px;
+    background: var(--color-deep);
   }
 }
 
 /* ---------- Motion ---------- */
 
-/* Reveal on scroll. Only hidden once JS has marked the document, so content
-   is never lost without JavaScript. */
+/* Reveal on scroll. Only hidden once JS has marked the document. */
 .js [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
+  transform: translate3d(0, 20px, 0);
   transition:
-    opacity 1.1s var(--ease-soft),
-    transform 1.1s var(--ease-soft);
+    opacity 0.9s var(--ease-soft),
+    transform 0.9s var(--ease-soft);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .js [data-reveal][data-visible="true"] {
@@ -104,39 +108,30 @@
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translate3d(0, 24px, 0);
+    transform: translate3d(0, 18px, 0);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-@keyframes settle {
+@keyframes draw {
   from {
-    transform: scale(1.08);
+    transform: scaleX(0);
   }
   to {
-    transform: scale(1);
-  }
-}
-@keyframes drift {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(6px);
+    transform: scaleX(1);
   }
 }
 .animate-rise {
-  animation: rise 1.4s var(--ease-soft) both;
+  animation: rise 1.1s var(--ease-soft) both;
   animation-delay: var(--rise-delay, 0ms);
 }
-.animate-settle {
-  animation: settle 2.6s var(--ease-soft) both;
-}
-.animate-drift {
-  animation: drift 2.8s ease-in-out infinite;
+/* A rule that draws itself in from the left */
+.animate-draw {
+  transform-origin: left;
+  animation: draw 1.4s var(--ease-soft) both;
+  animation-delay: var(--rise-delay, 0ms);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -149,8 +144,7 @@
     transition: none;
   }
   .animate-rise,
-  .animate-settle,
-  .animate-drift {
+  .animate-draw {
     animation: none;
   }
   *,

@@ -13,11 +13,11 @@ type Status =
   | { state: "failed" };
 
 const inputBase =
-  "peer w-full rounded-xl border bg-shell px-4 pb-2.5 pt-6 text-[0.95rem] text-charcoal outline-none transition-colors duration-300 placeholder:text-slate/45 focus:border-deep focus:bg-white focus:ring-4 focus:ring-sky/40";
+  "peer w-full rounded-lg border bg-white px-4 pb-2.5 pt-6 text-[1rem] text-charcoal outline-none transition-colors duration-200 placeholder:text-slate/45 focus:border-deep focus:ring-4 focus:ring-sky/50";
 
 export function InquiryForm({
   kind,
-  submitLabel = "Send Message",
+  submitLabel = "Send message",
   context,
 }: {
   kind: InquiryKind;
@@ -90,12 +90,12 @@ export function InquiryForm({
 
   if (status.state === "sent") {
     return (
-      <div role="status" className="rounded-2xl bg-powder/60 px-8 py-12 text-center">
+      <div role="status" className="border-y-2 border-navy px-8 py-12 text-center">
         <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-deep text-ivory">
           <Check aria-hidden className="size-5" />
         </span>
-        <p className="display mt-6 text-3xl">Thank you. We’ve received your note.</p>
-        <p className="lede mx-auto mt-3 max-w-sm">Someone from our team will be in touch within one business day.</p>
+        <p className="display mt-6 text-[2rem]">Thank you. We’ve received your note.</p>
+        <p className="mx-auto mt-3 max-w-sm text-slate">Someone from our team will be in touch within one business day.</p>
       </div>
     );
   }
@@ -110,7 +110,7 @@ export function InquiryForm({
         const label = (
           <label
             htmlFor={id}
-            className="pointer-events-none absolute left-4 top-2 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate"
+            className="pointer-events-none absolute left-4 top-2 text-[0.72rem] font-medium text-slate"
           >
             {f.label}
             {f.required && <span aria-hidden className="text-deep"> *</span>}
@@ -178,13 +178,13 @@ export function InquiryForm({
       </div>
 
       <div className="mt-3 flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[0.78rem] text-slate">
+        <p className="text-[0.85rem] text-slate">
           <span aria-hidden className="text-deep">*</span> Required. We never share your details.
         </p>
         <button
           type="submit"
           disabled={status.state === "sending"}
-          className="inline-flex items-center justify-center rounded-full bg-deep px-8 py-3.5 text-[0.82rem] font-semibold tracking-[0.06em] text-ivory shadow-[0_10px_30px_-12px_rgba(34,56,74,0.5)] transition-colors duration-500 hover:bg-navy disabled:opacity-60"
+          className="inline-flex items-center justify-center rounded-full bg-deep px-7 py-3 text-[0.95rem] font-medium text-ivory transition-colors duration-300 hover:bg-navy disabled:opacity-60"
         >
           {status.state === "sending" ? "Sending…" : submitLabel}
         </button>
@@ -192,14 +192,14 @@ export function InquiryForm({
 
       <div id={`${uid}-status`} role="status" aria-live="polite" className="sm:col-span-2">
         {status.state === "unavailable" && (
-          <div className="rounded-xl border border-dune bg-sand/60 px-5 py-4 text-[0.9rem] leading-relaxed text-charcoal">
+          <div className="border-l-4 border-deep bg-sand px-5 py-4 text-[0.9rem] leading-relaxed text-charcoal">
             <strong className="font-semibold">Your message was not sent.</strong> Online inquiries aren’t connected yet.
             Please call us at <a className="underline" href={site.phoneHref}>{site.phone}</a> or email{" "}
             <a className="underline" href={`mailto:${site.email}`}>{site.email}</a>. Your details are still in the form.
           </div>
         )}
         {status.state === "failed" && (
-          <div className="rounded-xl border border-dune bg-sand/60 px-5 py-4 text-[0.9rem] leading-relaxed text-charcoal">
+          <div className="border-l-4 border-deep bg-sand px-5 py-4 text-[0.9rem] leading-relaxed text-charcoal">
             <strong className="font-semibold">Something went wrong and your message was not sent.</strong> Please try again, or
             reach us at <a className="underline" href={site.phoneHref}>{site.phone}</a>.
           </div>

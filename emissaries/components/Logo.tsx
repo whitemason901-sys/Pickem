@@ -1,32 +1,32 @@
 import Link from "next/link";
 
 type LogoProps = {
-  size?: "sm" | "md" | "lg" | "xl";
-  tone?: "navy" | "ivory";
-  /** Wrap in a link to the home page. */
+  size?: "sm" | "md" | "lg";
+  tone?: "deep" | "ivory";
+  /** Wrap in a link to the home page. Pass null for a plain mark. */
   href?: string | null;
   className?: string;
 };
 
-const sizes = {
-  sm: { script: "text-[2rem]", label: "text-[0.5rem] tracking-[0.46em] -mt-1" },
-  md: { script: "text-[2.6rem]", label: "text-[0.58rem] tracking-[0.5em] -mt-1.5" },
-  lg: { script: "text-[3.6rem]", label: "text-[0.72rem] tracking-[0.52em] -mt-2" },
-  xl: { script: "text-[5.5rem] md:text-[7rem]", label: "text-[0.9rem] md:text-[1.1rem] tracking-[0.55em] -mt-3" },
-};
+// Font size of the script; everything else is sized in em from it.
+const sizes = { sm: "text-[2.1rem]", md: "text-[2.9rem]", lg: "text-[5rem] md:text-[7rem]" };
 
 /**
- * The Emissaries wordmark: a flowing lowercase script over a tracked,
- * structured "REAL ESTATE". Text-based so it stays sharp at any size.
+ * The Emissaries wordmark: a bold connected script under a straight
+ * "roofline" bar, over a tracked "REAL ESTATE". Text-based, so it stays sharp
+ * at any size. The bar is sized in em so it scales with the script.
  */
-export function Logo({ size = "md", tone = "navy", href = "/", className = "" }: LogoProps) {
-  const s = sizes[size];
-  const color = tone === "ivory" ? "text-ivory" : "text-navy";
+export function Logo({ size = "md", tone = "deep", href = "/", className = "" }: LogoProps) {
+  const color = tone === "ivory" ? "text-ivory" : "text-deep";
   const mark = (
-    <span className={`inline-flex flex-col items-center leading-none ${color} ${className}`}>
-      <span className={`font-script ${s.script} leading-[1.15] pr-[0.06em]`}>emissaries</span>
-      {/* padding-left balances the trailing letter-spacing so the label centers optically */}
-      <span className={`font-sans font-semibold uppercase ${s.label} pl-[0.5em]`}>Real Estate</span>
+    <span className={`inline-flex flex-col items-center leading-none ${color} ${sizes[size]} ${className}`}>
+      <span className="relative block pr-[0.04em] pt-[0.08em] font-script leading-[0.95]">
+        emissaries
+        <span aria-hidden className="absolute -right-[0.28em] left-[1.55em] top-[0.25em] h-[0.075em] bg-current" />
+      </span>
+      <span className="mt-[0.16em] pl-[0.5em] font-display text-[0.165em] font-semibold uppercase tracking-[0.5em]">
+        Real Estate
+      </span>
     </span>
   );
   if (href === null) return mark;

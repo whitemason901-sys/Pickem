@@ -1,19 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope, Parisienne } from "next/font/google";
+import { Damion, Funnel_Display, Funnel_Sans } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { site } from "@/content/site";
 import "./globals.css";
 
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  style: ["normal", "italic"],
-  variable: "--font-cormorant",
-  display: "swap",
-});
-const parisienne = Parisienne({ subsets: ["latin"], weight: "400", variable: "--font-parisienne", display: "swap" });
+const funnelSans = Funnel_Sans({ subsets: ["latin"], variable: "--font-funnel-sans", display: "swap" });
+const funnelDisplay = Funnel_Display({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-funnel-display", display: "swap" });
+const damion = Damion({ subsets: ["latin"], weight: "400", variable: "--font-damion", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -47,7 +41,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${manrope.variable} ${cormorant.variable} ${parisienne.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${funnelSans.variable} ${funnelDisplay.variable} ${damion.variable}`}>
       <head>
         {/* Marks JS as available so scroll reveals can start hidden without hiding content from no-JS visitors. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
